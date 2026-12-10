@@ -20,42 +20,43 @@ import {
 import { ALL_MASTERY_TOPICS, useProgress } from "@/components/layout/ProgressContext";
 import { ChipBadge } from "@/components/ui/ChipBadge";
 import { Callout } from "@/components/ui/SectionCard";
+import { MathTex } from "@/components/ui/Math";
 
 const STARRED_LABS = [
   {
     href: "/ooo#ooo-lab",
-    title: "1. OoO Walkthrough Table",
-    weight: "HEAVIEST (40–50 min!)",
+    title: "1. OoO walkthrough table",
+    weight: "HEAVIEST (40–50 MIN)",
     tone: "emerald" as const,
-    summary: "Scoreboarding, Tomasulo (CDB tie-break!), & Pentium 6 (ROB head/tail, RS freed at X, RT = CM + 1).",
+    summary: "Scoreboarding, Tomasulo (CDB tie-break), and Pentium 6 (ROB pointers, RS freed at X, RT = CM + 1).",
   },
   {
     href: "/superscalar#pipeline-lab",
-    title: "2. 2-Way In-Order Pipeline",
-    weight: "HIGH · ONE ANSWER ONLY",
+    title: "2. 2-way in-order pipeline",
+    weight: "HIGH · ONE ANSWER",
     tone: "amber" as const,
-    summary: "Hazard table + 2-way cycle grid with MX/WD bypasses, *F fetch stalls, and zero extra bubbles.",
+    summary: "Hazard table and 2-way cycle grid with MX/WD bypasses, *F fetch stalls, and no extra bubbles.",
   },
   {
     href: "/multiprocessor#cache-diagram-lab",
-    title: "3. MSI / MESI Cache Diagram",
+    title: "3. MSI and MESI cache diagram",
     weight: "HIGH · TUT 12 FORMAT",
     tone: "teal" as const,
-    summary: "4-bit address decode [Tag|Frame|Word], local vs remote ('Miss'), Coherence Miss vs Miss.",
+    summary: "4-bit address decode [Tag | Frame | Word], local vs remote events, and coherence misses.",
   },
   {
     href: "/dram-vm#vm-lab",
-    title: "4. Paging, Translation & LRU Swap",
+    title: "4. Paging, translation, and LRU swap",
     weight: "MED · RS2 TWO-PROCESS",
     tone: "cobalt" as const,
-    summary: "8-bit addr -> 5 page bits | 3 offset bits, Hit vs Page Fault vs Seg Fault, per-process LRU.",
+    summary: "8-bit address split into 5 page bits and 3 offset bits, hit/page fault/seg fault, and per-process LRU.",
   },
   {
     href: "/dram-vm#dram-lab",
-    title: "5. DRAM Backend Commands",
+    title: "5. DRAM backend commands",
     weight: "MED · BANK ONLY",
     tone: "cobalt" as const,
-    summary: "Hit (R/W), Idle (A+R/W), Conflict (P+A+R/W), Open-Row vs Closed-Row policy.",
+    summary: "Row hit (R/W), idle (A + R/W), conflict (P + A + R/W), and open-row vs closed-row policy.",
   },
 ];
 
@@ -64,60 +65,60 @@ const MODULE_CARDS = [
     href: "/ooo",
     area: "ooo",
     icon: Cpu,
-    title: "Out-of-Order Execution",
-    priority: "PRIORITY #1 · HEAVIEST",
+    title: "Out-of-order execution",
+    priority: "PRIORITY 1 · HEAVIEST",
     tone: "emerald" as const,
     border: "border-emerald-300 hover:border-emerald-500",
     bullets: [
-      "Scoreboarding (Struct+WAW@DS, RAW@IS, WAR@W)",
-      "Tomasulo (value copy, RS# tags, CDB tie-break)",
-      "Pentium 6 (ROB# tags, T+, RS freed at X, IRQ wipe)",
-      "MOB store-to-load forwarding (youngest older store)",
+      "Scoreboarding: Structural and WAW at DS, RAW at IS, WAR at W",
+      "Tomasulo: value copy at DS, RS# tags, and CDB tie-break at IS",
+      "Pentium 6: ROB# tags, T+ notation, RS freed at X, and IRQ wipe",
+      "MOB store-to-load forwarding from the youngest older matching store",
     ],
   },
   {
     href: "/superscalar",
     area: "superscalar",
     icon: Layers,
-    title: "Superscalar CPU Design",
-    priority: "PRIORITY #2 · HIGH",
+    title: "Superscalar CPU design",
+    priority: "PRIORITY 2 · HIGH",
     tone: "amber" as const,
     border: "border-amber-300 hover:border-amber-500",
     bullets: [
-      "2-way in-order diagram (RS2 exact format + *F rule)",
-      "Mixed-operand trap (MX + missing WX -> WD!)",
-      "N² stall vs O(P·N²) bypass & why bypass is worse",
-      "Clustering: K clusters, (N/K)+1 MUX, (N/K)² paths",
+      "2-way in-order diagram (Review Session 2 format and *F rule)",
+      "Mixed-operand rule: MX paired with a missing WX falls back to WD",
+      "Bypass scaling vs stall logic scaling, and why bypass limits clock speed",
+      "Clustering trade-off: smaller MUXes and shorter wires vs inter-cluster delay",
     ],
   },
   {
     href: "/multiprocessor",
     area: "multiprocessor",
     icon: Network,
-    title: "Multiprocessor & Coherence",
-    priority: "PRIORITY #3 · HIGH",
+    title: "Multiprocessor and coherence",
+    priority: "PRIORITY 3 · HIGH",
     tone: "teal" as const,
     border: "border-teal-300 hover:border-teal-500",
     bullets: [
-      "Data races & spin locks: Naive, Swap, TSL, TTSL",
-      "MIPS LL/SC assembly (`bnez` vs `beqz` sign flip!)",
-      "Why WB/WT fail without coherence + VI/MSI/MESI",
-      "Tutorial 12 MSI & MESI cache diagram + False Sharing",
+      "Data races and spin locks: Naive, Swap, TSL (LL/SC), and TTSL",
+      "MIPS LL/SC critical sections (bnez after swap vs beqz after sc)",
+      "Why write-back and write-through fail without coherence, plus VI/MSI/MESI",
+      "Tutorial 12 MSI and MESI cache diagrams and false sharing",
     ],
   },
   {
     href: "/dram-vm",
     area: "dram-vm",
     icon: HardDrive,
-    title: "DRAM & Virtual Memory",
-    priority: "PRIORITY #4 · MEDIUM",
+    title: "DRAM and virtual memory",
+    priority: "PRIORITY 4 · MEDIUM",
     tone: "cobalt" as const,
     border: "border-blue-300 hover:border-blue-500",
     bullets: [
-      "1C+1FET cell, bank anatomy, sense amp, 64 ms refresh",
-      "A -> R/W -> P order & Open vs Closed row policies",
-      "Paging bit-width rule (RS2 vs Tutorial), TLB, Base/Limit",
-      "Seg Fault vs Page Fault + 5-step LRU swap walkthrough",
+      "1-capacitor + 1-FET cell, bank layout, sense amplifier, and 64 ms refresh",
+      "A -> R/W -> P command order and open-row vs closed-row policies",
+      "Paging bit-width rules (Review Session vs Tutorial), TLB, and base/limit",
+      "Seg fault vs page fault and the 5-step LRU swap sequence",
     ],
   },
 ];
@@ -131,22 +132,20 @@ export default function ExamHqPage() {
 
   return (
     <div className="space-y-8">
-      {/* Compact Purpose-Driven Header */}
+      {/* Header */}
       <header className="rounded-2xl border border-border-strong bg-surface p-6 sm:p-7 shadow-[0_2px_0_0_rgba(24,24,27,0.06)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <ChipBadge tone="dark">COMPENG 4DM4 · FALL 2026</ChipBadge>
-              <ChipBadge tone="emerald">FINAL REPLACES MIDTERM IF HIGHER!</ChipBadge>
+              <ChipBadge tone="emerald">FINAL REPLACES MIDTERM IF HIGHER</ChipBadge>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
-              Final Exam Crash Course &amp; Interactive Simulator Studio
+              Final exam study guide and hardware simulators
             </h1>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Every visual, table, and quiz here is hyper-tuned to the official{" "}
-              <strong className="text-ink">2026-12-05 Avenue Final Scope</strong>, both Review Sessions, Tutorials
-              7/8/10/11/12, and TA clarifications. Master the <strong>5 ★ diagram labs</strong> below and you own the
-              exam.
+              Built directly from the 2026-12-05 Avenue final scope, Review Sessions 1 and 2, Tutorials 7 through 12,
+              and TA clarifications. Practice the 5 starred diagram labs until filling each table feels mechanical.
             </p>
           </div>
 
@@ -177,23 +176,24 @@ export default function ExamHqPage() {
         </div>
       </header>
 
-      {/* Critical TA Clarifications + Out-of-Scope Filter */}
+      {/* TA Clarifications + Out-of-Scope Filter */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7">
-          <Callout variant="ta-rule" title="Must-Know Official TA Clarifications (Change Exam Answers!)">
+          <Callout variant="ta-rule" title="Official TA clarifications that change exam answers">
             <ul className="space-y-1.5 list-disc pl-4">
               <li>
-                <strong>P6 Retire Gap (2026-11-25):</strong> RT is <strong>exactly 1 cycle after CM</strong> (when at
-                ROB head). Slide p.92 only looked like 2 cycles due to greying lag.
+                <strong>Pentium 6 retire gap (2026-11-25):</strong>{" "}
+                <MathTex tex="\text{RT} = \text{CM} + 1" /> when the instruction sits at the ROB head. Slide p.92 only
+                looked like 2 cycles because ROB1 was greyed out one cycle late.
               </li>
               <li>
-                <strong>Same-Cycle W → IS (2026-11-13):</strong> Tomasulo/P6 gets this free via the CDB. Scoreboard
-                depends on RF design — <strong>the exam question will explicitly tell you</strong> whether it&apos;s
+                <strong>Same-cycle W to IS (2026-11-13):</strong> Tomasulo and P6 allow this through the CDB. For
+                Scoreboarding, it depends on register-file design, and the exam question will state whether it is
                 allowed.
               </li>
               <li>
-                <strong>Superscalar Final Rule (RS2 &amp; MS25):</strong> <strong>2-way in-order ONLY</strong>. Exactly{" "}
-                <strong>one</strong> optimal answer is accepted — unnecessary bubbles or missed WD cost marks!
+                <strong>Superscalar grading (RS2 and MS25):</strong> 2-way in-order only. One optimal schedule is
+                accepted, and unnecessary bubbles or missed WD bypasses lose marks.
               </li>
             </ul>
           </Callout>
@@ -202,23 +202,22 @@ export default function ExamHqPage() {
         <div className="lg:col-span-5 rounded-xl border border-stone-300 bg-subtle/70 p-4 text-sm space-y-2">
           <div className="flex items-center gap-2 font-bold text-ink">
             <ShieldOff className="h-4 w-4 text-stone-600" />
-            <span>Skip These! Explicitly Out of Final Scope</span>
+            <span>Out of scope for the final</span>
           </div>
           <ul className="space-y-1 text-xs text-ink-secondary leading-relaxed list-disc pl-4">
             <li>
-              <strong>DRAM Ranks / DIMMs / Channels / Interleaving / FR-FCFS</strong> (RS2 1:47: &ldquo;not anything
-              beyond DRAM bank operation&rdquo;) + DRAM timing diagrams (L14 44:56).
+              <strong>DRAM ranks, DIMMs, channels, interleaving, and FR-FCFS:</strong> RS2 (1:47) limited DRAM to bank
+              operation only, and L14 (44:56) excluded timing diagrams.
             </li>
             <li>
-              <strong>MIPS R10K walkthrough</strong> (L23b 48:11: conceptual comparison only, not a table walkthrough).
+              <strong>MIPS R10K table walkthrough:</strong> L23b (48:11) confirmed R10K is conceptual comparison only.
             </li>
             <li>
-              <strong>Out-of-order Superscalar</strong> &amp; <strong>&gt;2-way Superscalar</strong> (RS2 1:56; L18
-              37:05).
+              <strong>Out-of-order or wider-than-2-way superscalar:</strong> Excluded in RS2 (1:56) and L18 (37:05).
             </li>
             <li>
-              <strong>Memory Consistency</strong> (L27 02:17) &amp; <strong>Directory-based MSI</strong> (not on scope
-              list; know 2-hop vs 3-hop conceptually just in case).
+              <strong>Memory consistency and directory MSI:</strong> Consistency was excluded in L27 (02:17); directory
+              MSI is not on the scope list.
             </li>
           </ul>
         </div>
@@ -230,14 +229,14 @@ export default function ExamHqPage() {
           <div>
             <h2 className="text-lg font-extrabold text-ink flex items-center gap-2">
               <Star className="h-5 w-5 fill-rose-500 text-rose-600" />
-              The 5 ★ Starred Diagram / Table Questions
+              Five starred diagram and table questions
             </h2>
             <p className="text-xs sm:text-sm text-ink-secondary">
-              Bold-red items on Avenue are guaranteed diagram/table analysis. Jump straight into each interactive lab:
+              Bold-red Avenue scope items are tested as tables or diagrams from the lecture slides.
             </p>
           </div>
           <Link href="/cheatsheet" className="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1">
-            View Blank Exam Templates <ArrowRight className="h-3.5 w-3.5" />
+            Open formula cheat sheet <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -265,9 +264,9 @@ export default function ExamHqPage() {
         </div>
       </section>
 
-      {/* 4 Core Study Modules (Ordered by Exam Weight!) */}
+      {/* 4 Core Study Modules */}
       <section className="space-y-3">
-        <h2 className="text-lg font-extrabold text-ink">Study Modules (Ordered by Exam Weight)</h2>
+        <h2 className="text-lg font-extrabold text-ink">Study modules ordered by exam weight</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {MODULE_CARDS.map((mod) => {
             const Icon = mod.icon;
@@ -283,7 +282,7 @@ export default function ExamHqPage() {
                   <div className="flex items-center justify-between gap-2">
                     <ChipBadge tone={mod.tone}>{mod.priority}</ChipBadge>
                     <span className="font-mono text-xs font-bold text-ink-muted">
-                      {modDone}/{modTopics.length} mastered
+                      {modDone}/{modTopics.length} drilled
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
@@ -300,7 +299,7 @@ export default function ExamHqPage() {
                   </ul>
                 </div>
                 <div className="mt-4 pt-3 border-t border-border-default flex items-center justify-between text-xs font-bold text-ink">
-                  <span>Launch Crash Course &amp; Simulators</span>
+                  <span>Open module and simulators</span>
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -309,16 +308,16 @@ export default function ExamHqPage() {
         </div>
       </section>
 
-      {/* Interactive Scope Mastery Checklist */}
+      {/* Scope Mastery Checklist */}
       <section className="rounded-2xl border border-border-default bg-surface p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
               <Info className="h-4 w-4 text-emerald-700" />
-              Official Exam Scope Checklist (Saved Locally)
+              Official exam scope checklist
             </h2>
             <p className="text-xs text-ink-secondary">
-              Check off each concept once you can reproduce its diagram/table from scratch without peeking.
+              Check off each item once you can fill its table or write its answer from memory. Saved in your browser.
             </p>
           </div>
           <button

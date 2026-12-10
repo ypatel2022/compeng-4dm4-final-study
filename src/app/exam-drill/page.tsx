@@ -46,18 +46,18 @@ export default function ExamDrillPage() {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <ChipBadge tone="crimson">
-              <Flame className="h-3 w-3 mr-1" /> HYPER-OPTIMIZED EXAM DRILL
+              <Flame className="h-3 w-3 mr-1" /> PRACTICE QUIZ
             </ChipBadge>
             <ChipBadge tone="dark">
-              {EXAM_QUESTIONS.length} LIKELY EXAM Qs · {EXAM_TRAPS.length} TRAP BUSTERS
+              {EXAM_QUESTIONS.length} QUESTIONS · {EXAM_TRAPS.length} KNOWN TRAPS
             </ChipBadge>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
-            Final Exam Drill &amp; Trap Buster
+            Final exam drill and trap reference
           </h1>
           <p className="text-sm text-ink-secondary max-w-2xl">
-            Every question targets the exact rules, calculations, TA clarifications, and deductions from the COMPENG
-            4DM4 final scope.
+            Questions built directly from the COMPENG 4DM4 final scope, Review Sessions 1 and 2, TA clarifications, and
+            known grading deductions.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export default function ExamDrillPage() {
               tab === "traps" ? "bg-rose-600 text-white shadow-xs" : "text-ink-secondary hover:text-ink"
             }`}
           >
-            Top {EXAM_TRAPS.length} Exam Traps
+            Top {EXAM_TRAPS.length} Traps
           </button>
         </div>
       </header>
@@ -151,10 +151,10 @@ export default function ExamDrillPage() {
                       <ChipBadge tone={meta.tone}>{meta.label}</ChipBadge>
                       {q.starred && (
                         <ChipBadge tone="crimson">
-                          <Star className="h-3 w-3 mr-0.5 fill-rose-500" /> DIAGRAM ★
+                          <Star className="h-3 w-3 mr-0.5 fill-rose-500" /> DIAGRAM
                         </ChipBadge>
                       )}
-                      {q.isTrap && <ChipBadge tone="amber">TRAP!</ChipBadge>}
+                      {q.isTrap && <ChipBadge tone="amber">TRAP</ChipBadge>}
                     </div>
                     <span className="font-mono text-[11px] text-ink-muted">{q.source}</span>
                   </div>
@@ -203,7 +203,7 @@ export default function ExamDrillPage() {
                       }`}
                     >
                       <span className="font-extrabold mr-1.5">
-                        {isCorrect ? "Nailed it!" : "Watch out —"}
+                        {isCorrect ? "Correct:" : "Incorrect:"}
                       </span>
                       <InlineCodeText text={q.explanation} />
                     </div>
@@ -214,7 +214,7 @@ export default function ExamDrillPage() {
           </div>
         </div>
       ) : (
-        /* Top 10 Traps & Disagreements Buster */
+        /* Top 10 Traps & Disagreements */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {EXAM_TRAPS.map((trap, i) => {
             const meta = AREA_LABELS[trap.area];
@@ -237,11 +237,11 @@ export default function ExamDrillPage() {
                   <InlineCodeText text={trap.title} />
                 </h2>
                 <div className="rounded-lg bg-rose-50/70 border border-rose-200 p-2.5 text-xs text-rose-950">
-                  <strong className="font-bold">Common Mistake: </strong>
+                  <strong className="font-bold">Common mistake: </strong>
                   <InlineCodeText text={trap.wrongMove} />
                 </div>
                 <div className="rounded-lg bg-emerald-50/70 border border-emerald-200 p-2.5 text-xs text-emerald-950">
-                  <strong className="font-bold">Exam-Winning Rule: </strong>
+                  <strong className="font-bold">Exam rule: </strong>
                   <InlineCodeText text={trap.examRule} />
                 </div>
               </div>

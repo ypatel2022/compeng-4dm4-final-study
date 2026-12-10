@@ -72,7 +72,7 @@ export const COHERENCE_PROTOCOLS: Record<CoherenceProtocol, ProtocolDefinition> 
       },
       M: {
         Load: { action: "Hit", nextState: "M", explanation: "Local read hit on exclusive dirty copy." },
-        Store: { action: "Hit", nextState: "M", explanation: "Local write hit — already exclusive owner, no bus message!" },
+        Store: { action: "Hit", nextState: "M", explanation: "Local write hit as sole owner; no bus traffic." },
         LdMiss: { action: "Send Data -> S", nextState: "S", busMsg: "Send Data + DoWB", explanation: "Another core reads: supply data + write-back to mem/L2, downgrade M -> S (NOT I!)." },
         StMiss: { action: "Send Data -> I", nextState: "I", busMsg: "Send Data + DoWB", explanation: "Another core writes: supply data + write-back, invalidate M -> I." },
         UpgMiss: { action: "--", nextState: "M", explanation: "Impossible (if we're M, no other core can be in S to upgrade)." },
@@ -127,7 +127,7 @@ export const COHERENCE_PROTOCOLS: Record<CoherenceProtocol, ProtocolDefinition> 
       },
       E: {
         Load: { action: "Hit", nextState: "E", explanation: "Local read hit, remain Exclusive." },
-        Store: { action: "Hit -> M (Silent!)", nextState: "M", busMsg: "No Action!", explanation: "THE BIG WIN OF MESI: nobody else has a copy, so silently upgrade E -> M with ZERO bus traffic!" },
+        Store: { action: "Hit -> M (Silent)", nextState: "M", busMsg: "No Action", explanation: "No other cache holds a copy, so the cache upgrades E to M silently with zero bus traffic." },
         LdMiss: { action: "Send Data -> S", nextState: "S", busMsg: "Send Data", explanation: "Another core reads: send clean data and drop E -> S (now shared!)." },
         StMiss: { action: "Send Data -> I", nextState: "I", busMsg: "Send Data", explanation: "Another core writes: send data and drop E -> I." },
         UpgMiss: { action: "(impossible)", nextState: "E", explanation: "Blank in table: if we hold E, nobody else can hold S." },
@@ -225,7 +225,7 @@ export const CACHE_DIAGRAM_SCENARIOS: CacheDiagramScenario[] = [
         frame01After: "1010|1011",
         state01After: "S",
         changedFrame: "01",
-        explanation: "Block 1010|1011 was JUST invalidated by the remote UpgM in row 2 — it WOULD have been a hit! That makes this a Coherence Miss. Send LdM -> load as S.",
+        explanation: "Block 1010|1011 was invalidated by the remote UpgM in row 2 (it would otherwise be a hit), making this a Coherence Miss. Send LdM and load as S.",
       },
       {
         frame00Before: "1000|1001",
@@ -293,7 +293,7 @@ export const CACHE_DIAGRAM_SCENARIOS: CacheDiagramScenario[] = [
         frame01After: "0010|0011",
         state01After: "S",
         changedFrame: "01",
-        explanation: "TRAP! Frame 01 is I, but the evicted block was 1010|1011 — this is a DIFFERENT block (0010|0011). So it is a plain Miss (not Coherence Miss!).",
+        explanation: "Frame 01 is I, but the evicted block was 1010|1011, not 0010|0011. Because this is a different block, it is a regular Miss rather than a Coherence Miss.",
       },
       {
         frame00Before: "1000|1001",
@@ -591,7 +591,7 @@ export const CACHE_DIAGRAM_SCENARIOS: CacheDiagramScenario[] = [
         frame01After: "----|----",
         state01After: "I",
         changedFrame: "00",
-        explanation: "FALSE SHARING! We only want word 1100, and the other core only wrote 1101 — completely different variables! Because they share a cache block, we suffer a Coherence Miss.",
+        explanation: "False sharing: this core accesses word 1100 and the other core wrote word 1101, which are unrelated variables sharing one 2-word block, causing a Coherence Miss.",
       },
       {
         frame00Before: "1100|1101",

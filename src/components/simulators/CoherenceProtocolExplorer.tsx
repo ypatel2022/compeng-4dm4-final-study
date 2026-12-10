@@ -83,7 +83,7 @@ export function CoherenceProtocolExplorer() {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-extrabold text-ink">
-            Click ANY Cell in the {protocol} Transition Table (Prof L27 16:43: &ldquo;Essential — you will need this table!&rdquo;)
+            Click any cell in the {protocol} transition table (L27 16:43: &ldquo;You will need this table&rdquo;)
           </p>
         </div>
 

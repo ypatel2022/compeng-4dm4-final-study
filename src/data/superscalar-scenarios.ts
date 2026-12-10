@@ -80,7 +80,7 @@ export const SUPERSCALAR_SCENARIOS: SuperscalarScenario[] = [
         pair: 2,
         cells: { 2: "F", 3: "D", 4: "X", 5: "M", 6: "W" },
         explanation:
-          "Pair 2 fetches at C2 (since addi can decode at C3 alongside mul's D3 — same cycle is OK for cross-pair!).",
+          "Pair 2 fetches at C2 because addi can decode at C3 alongside mul's D3 (same-cycle decode is legal across pairs).",
       },
       {
         insn: "div  r4, r3, r2",
@@ -220,7 +220,7 @@ export const SUPERSCALAR_SCENARIOS: SuperscalarScenario[] = [
       { fromRow: 5, toRow: 6, cycle: 9, type: "MX", reg: "$8" },
     ],
     keyTakeaway:
-      "Scalar takes 12 cycles; 2-wide takes 11 cycles — we only save 1 cycle! This motivates Out-of-Order execution so independent instructions like add $7 don't sit idle behind stalled older instructions.",
+      "Scalar takes 12 cycles and 2-wide takes 11 cycles (saving 1 cycle). This motivates Out-of-Order execution so independent instructions like add $7 do not stall behind older ones.",
   },
   {
     id: "mt25-scalar",

@@ -2,6 +2,7 @@ import React from "react";
 import { SectionCard, Callout } from "@/components/ui/SectionCard";
 import { ChipBadge } from "@/components/ui/ChipBadge";
 import { MasteryToggle } from "@/components/ui/MasteryToggle";
+import { MathTex } from "@/components/ui/Math";
 import { DramBankDiagram } from "@/components/simulators/DramBankDiagram";
 import { DramCommandLab } from "@/components/simulators/DramCommandLab";
 import { PagingVmLab } from "@/components/simulators/PagingVmLab";
@@ -11,23 +12,23 @@ export default function DramVmPage() {
     <div className="space-y-7">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <ChipBadge tone="cobalt">PRIORITY #4 · 2 ★ EXAM TABLES</ChipBadge>
+          <ChipBadge tone="cobalt">PRIORITY 4 · 2 STARRED TABLES</ChipBadge>
           <ChipBadge tone="dark">DRAM BANK OPERATION ONLY (RS2 1:47)</ChipBadge>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
-          DRAM Bank Operations &amp; Virtual Memory (MMU Paging)
+          DRAM bank operations and virtual memory paging
         </h1>
         <p className="text-sm sm:text-base text-ink-secondary max-w-3xl leading-relaxed">
-          The prof explicitly narrowed DRAM to <strong>cell + bank structure, ACT/R-W/PRE commands, and refresh</strong>{" "}
-          (no ranks, DIMMs, channels, or interleaving!). Paging &amp; Virtual Memory is the &ldquo;extended part of
-          DRAM&rdquo; with exact binary translation and LRU swap tables.
+          Review Session 2 limited DRAM questions to cell and bank structure, backend commands (ACT, R/W, PRE), and
+          refresh. Ranks, DIMMs, channels, and interleaving are out of scope. Virtual memory adds paging, binary address
+          translation, and LRU page replacement.
         </p>
       </header>
 
       {/* Interactive DRAM Cell & Bank Schematic */}
       <SectionCard
-        title="Interactive DRAM Cell & Bank Anatomy (Why A → R/W → P?)"
-        subtitle="Click each command in sequence to watch wordlines, destructive bitline discharge, sense-amp amplification, write-back precharge, and 64 ms refresh."
+        title="DRAM cell and bank anatomy"
+        subtitle="Click each command in sequence to trace wordlines, destructive bitline discharge, sense-amp latching, write-back precharge, and 64 ms refresh."
         badge="INTERACTIVE SCHEMATIC"
         rightSlot={<MasteryToggle topicId="dram-structure" />}
       >
@@ -38,38 +39,38 @@ export default function DramVmPage() {
       <SectionCard
         id="dram-lab"
         starred
-        title="DRAM Backend Commands & Row-Buffer Policy Lab"
-        subtitle="Switch between Open-Row and Closed-Row policies, check multi-bank independence, and test yourself in Exam Drill Mode!"
+        title="DRAM backend commands and row-buffer policies"
+        subtitle="Switch between open-row and closed-row policies, test multi-bank independence, or use Exam Drill Mode to grade your answers."
         rightSlot={<MasteryToggle topicId="dram-commands" />}
       >
         <DramCommandLab />
       </SectionCard>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Callout variant="disagreement" title="Access #1 Assumption & Slide Typo Warning">
+        <Callout variant="disagreement" title="Access 1 assumption and slide p.37 typo">
           <p>
-            <strong>Access #1:</strong> Lecture L14 assumes Bank 0 starts closed (<code>A + R/W</code>); Slide p.35
-            assumes old data is open (<code>P + A + R/W</code>). <strong>Always state your initial assumption</strong>{" "}
-            if the exam doesn&apos;t specify!
+            <strong>Initial bank state:</strong> Lecture 14 assumes Bank 0 starts closed (<code>A + R/W</code>), while
+            Slide p.35 assumes old data is already open (<code>P + A + R/W</code>). State your assumption when the
+            question does not specify.
           </p>
           <p>
-            <strong>Slide p.37 Typo:</strong> Slide p.37 calls an open row &ldquo;(a.k.a. Precharged)&rdquo;. Ignore
-            that — in the lecture and on p.33, <strong>Precharge = write back &amp; CLOSE</strong>!
+            <strong>Slide p.37 typo:</strong> That slide labels an open row &ldquo;(a.k.a. Precharged)&rdquo;. Follow
+            the lecture and p.33: precharge writes the row back and closes the bank.
           </p>
         </Callout>
 
-        <Callout variant="intuition" title="5-Second Memory Aid for DRAM Why-Questions">
+        <Callout variant="intuition" title="Why each DRAM step exists">
           <p>
-            <strong>Why Sense Amp?</strong> Tiny caps leak to weak uneven voltages (85% V0); sense amp amplifies to full
-            0/1 and acts as the row buffer latch.
+            <strong>Sense amplifier:</strong> Capacitors leak to weak voltages (such as 85% of{" "}
+            <MathTex tex="V_0" />). The sense amp restores full 0/1 levels and latches the open row.
           </p>
           <p>
-            <strong>Why Precharge?</strong> Reading drains the capacitors (destructive read!) — must restore before
-            opening a new row.
+            <strong>Precharge:</strong> Reading drains the row&apos;s capacitors. Precharge writes the latched row back
+            so its data survives when another row opens.
           </p>
           <p>
-            <strong>Why Refresh?</strong> Capacitors leak even when idle → Activate + Precharge every row every{" "}
-            <strong>~64 ms</strong> (Distributed avoids Burst&apos;s long offline pause).
+            <strong>Refresh:</strong> Idle capacitors leak charge. Running <code>A + P</code> on every row every 64 ms
+            prevents bit flips. Distributed refresh avoids the long offline pause of burst refresh.
           </p>
         </Callout>
       </div>
@@ -78,8 +79,8 @@ export default function DramVmPage() {
       <SectionCard
         id="vm-lab"
         starred
-        title="MMU Paging, Translation & LRU Page-Swapping Simulator"
-        subtitle="Step through RS2 (two-process!), RS1, Tutorial 7 Q2, and the Lecture exam-flagged example — or flip on Predict-Next Quiz!"
+        title="MMU paging, address translation, and LRU swap simulator"
+        subtitle="Step through RS2 (two-process), RS1, Tutorial 7 Q2, and the lecture example, or turn on Predict-Next Quiz."
         rightSlot={
           <div className="flex flex-wrap gap-1.5">
             <MasteryToggle topicId="vm-paging" label="Paging Tables" />
@@ -92,14 +93,14 @@ export default function DramVmPage() {
 
       {/* Seg Fault vs Page Fault + 5-Step Swap + TLB/Relocation */}
       <SectionCard
-        title="Seg Fault vs Page Fault, 5-Step Swapping & MMU Essentials"
-        subtitle="Exact slide wording for short-answer questions (Topic 7+ p.8–9, 35–41, 48–52)."
+        title="Seg fault vs page fault, 5-step swapping, and MMU formulas"
+        subtitle="Reference definitions from Topic 7+ slides (p.8–9, 35–41, 48–52)."
         badge="SHORT ANSWERS"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="rounded-xl border border-border-default overflow-hidden">
             <div className="bg-subtle px-3.5 py-2 border-b border-border-default text-xs font-extrabold text-ink">
-              Seg Fault vs Page Fault (Memorize!)
+              Seg fault vs page fault
             </div>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
@@ -112,38 +113,47 @@ export default function DramVmPage() {
               <tbody className="divide-y divide-border-default">
                 <tr>
                   <td className="py-2 px-3 font-bold">Condition</td>
-                  <td className="py-2 px-3">Page # <strong>NOT in page table</strong> (≥ # process pages)</td>
-                  <td className="py-2 px-3">Page # IS in table, but Frame = <strong>X</strong> (on swap/disk)</td>
+                  <td className="py-2 px-3">
+                    Page index not in page table (<MathTex tex="\text{Page} \ge \#\text{pages}" />)
+                  </td>
+                  <td className="py-2 px-3">
+                    Page index is in table, but Frame = <code>X</code> (in swap area)
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2 px-3 font-bold">Hardware</td>
-                  <td className="py-2 px-3">MMU TRAP (interrupt) → OS</td>
-                  <td className="py-2 px-3">MMU page-fault interrupt → CPU halts</td>
+                  <td className="py-2 px-3">MMU trap interrupt to OS</td>
+                  <td className="py-2 px-3">MMU page-fault interrupt halts CPU</td>
                 </tr>
                 <tr>
                   <td className="py-2 px-3 font-bold">Outcome</td>
-                  <td className="py-2 px-3 font-bold text-rose-700">Program shut down! (Ages unchanged)</td>
-                  <td className="py-2 px-3 font-bold text-emerald-700">Detour: swap page in via LRU &amp; retry!</td>
+                  <td className="py-2 px-3 font-bold text-rose-700">Program terminates (LRU ages unchanged)</td>
+                  <td className="py-2 px-3 font-bold text-emerald-700">Swap page in via LRU and retry access</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div className="rounded-xl border border-border-default bg-subtle/40 p-4 space-y-2.5 text-xs leading-relaxed">
-            <p className="font-extrabold text-ink text-sm">5-Step Page Fault Handling (MMU FSM, Topic 7+ p.36):</p>
+            <p className="font-extrabold text-ink text-sm">5-step page fault handler (MMU FSM, Topic 7+ p.36)</p>
             <ol className="list-decimal pl-4 space-y-1 text-ink-secondary">
-              <li><strong>Halt</strong> CPU/cache progress.</li>
-              <li><strong>Locate</strong> the required page in the swap area / backing store.</li>
-              <li><strong>Identify LRU page</strong> in main memory (for that process); write back if dirty; set its table entry to <strong>X</strong>.</li>
-              <li><strong>Load</strong> the new page into the emptied frame and update the page table + LRU ages (new=0, others +1).</li>
-              <li><strong>Restart</strong> the memory access in the MMU → now a Page Hit!</li>
+              <li>Halt CPU and cache progress.</li>
+              <li>Locate the missing page in the swap area (backing store).</li>
+              <li>Pick the LRU page in main memory for that process, write it back if dirty, and set its entry to <code>X</code>.</li>
+              <li>Load the required page into that freed frame, update the page table, and update LRU ages.</li>
+              <li>Restart the memory access in the MMU so it completes as a hit.</li>
             </ol>
-            <p className="pt-2 border-t border-border-default text-ink-secondary">
-              <strong className="text-ink">Also know:</strong> <strong>Base/Limit Relocation</strong> (Physical = Logical
-              + Base; check <code>Base ≤ phys &lt; Base + Limit</code> else TRAP) · <strong>TLB</strong> (MMU&apos;s
-              cache of page-table entries; <strong>1 MMU per core</strong>) · Paging eliminates{" "}
-              <em>external fragmentation</em> (only internal fragmentation within the last page).
-            </p>
+            <div className="pt-2 border-t border-border-default text-ink-secondary space-y-1">
+              <p>
+                <strong>Base/limit relocation:</strong>{" "}
+                <MathTex tex="\text{Physical} = \text{Logical} + \text{Base}" />, requiring{" "}
+                <MathTex tex="\text{Base} \le \text{Physical} < \text{Base} + \text{Limit}" /> (else seg fault).
+              </p>
+              <p>
+                <strong>TLB and fragmentation:</strong> The TLB caches page-table entries inside the MMU (one MMU per
+                core). Paging removes external fragmentation and bounds internal fragmentation to at most one page.
+              </p>
+            </div>
           </div>
         </div>
       </SectionCard>

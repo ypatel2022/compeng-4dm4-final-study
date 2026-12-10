@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ProgressProvider } from "@/components/layout/ProgressContext";
 import { AppShell } from "@/components/layout/AppShell";
@@ -17,9 +18,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "COMPENG 4DM4 — Final Exam Interactive Crash Course",
+  title: "COMPENG 4DM4: Final Exam Study Guide",
   description:
-    "Hyper-optimized interactive study guide and hardware simulator studio for the COMPENG 4DM4 Computer Architecture Final Exam.",
+    "Interactive study guide and architecture simulators for the COMPENG 4DM4 Computer Architecture final exam.",
 };
 
 export default function RootLayout({

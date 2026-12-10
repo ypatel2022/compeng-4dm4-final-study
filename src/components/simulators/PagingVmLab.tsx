@@ -4,6 +4,8 @@ import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw, CheckCircle2, XCircle, GraduationCap, Eye } from "lucide-react";
 import { VM_SCENARIOS, VmScenario } from "@/data/dram-vm-scenarios";
 import { ChipBadge } from "@/components/ui/ChipBadge";
+import { MathTex } from "@/components/ui/Math";
+import { InlineCodeText } from "@/components/ui/InlineCodeText";
 
 type AccessOutcome = "Page Hit" | "Page Fault" | "Seg Fault";
 
@@ -225,7 +227,7 @@ export function PagingVmLab() {
           <p className="font-mono text-base font-extrabold text-ink">
             {numFrames}{" "}
             <span className="text-xs font-normal text-ink-muted">
-              ({scenario.mainMemoryBytes}/{scenario.pageSizeBytes})
+              (<MathTex tex={`\\frac{${scenario.mainMemoryBytes}}{${scenario.pageSizeBytes}}`} />)
             </span>
           </p>
         </div>
@@ -233,7 +235,9 @@ export function PagingVmLab() {
           <p className="text-[10px] font-mono uppercase text-ink-muted">Page Offset Bits</p>
           <p className="font-mono text-base font-extrabold text-emerald-700">
             {scenario.offsetBits} bits{" "}
-            <span className="text-xs font-normal text-ink-muted">(log2 {scenario.pageSizeBytes})</span>
+            <span className="text-xs font-normal text-ink-muted">
+              (<MathTex tex={`\\log_2(${scenario.pageSizeBytes})`} />)
+            </span>
           </p>
         </div>
         <div className="rounded-xl border border-border-default bg-subtle/60 p-3">
@@ -251,7 +255,8 @@ export function PagingVmLab() {
       </div>
 
       <p className="rounded-lg border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-xs text-blue-950 font-medium">
-        <span className="font-bold">Bit-Width Rule ({scenario.source}):</span> {scenario.bitWidthRuleNote}
+        <span className="font-bold">Bit-width rule ({scenario.source}):</span>{" "}
+        <InlineCodeText text={scenario.bitWidthRuleNote} />
       </p>
 
       {/* Stepper Bar */}
@@ -378,8 +383,8 @@ export function PagingVmLab() {
                   <XCircle className="h-4 w-4" />
                 )}
                 {guess === nextAccess.outcome
-                  ? "Correct! Click Next to apply it to the page table & LRU ages."
-                  : `Not quite — it's a ${nextAccess.outcome}. Click Next to see why!`}
+                  ? "Correct. Select Next to apply this access to the page table and LRU ages."
+                  : `Incorrect: this access is a ${nextAccess.outcome}. Select Next to see the trace.`}
               </p>
               <button
                 type="button"

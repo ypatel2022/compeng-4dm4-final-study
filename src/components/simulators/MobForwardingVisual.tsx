@@ -32,17 +32,17 @@ const MOB_STEPS: {
       "Because memory writes CANNOT be undone (and DRAM is slow!), stores sit in the MOB FIFO at Execute and do NOT touch D$ until their turn at ROB Retire (RT).",
   },
   {
-    title: "2. Younger `ld X0` Executes -> Store-to-Load Forwarding!",
+    title: "2. Younger `ld X0` executes: store-to-load forwarding",
     entries: [
       { slot: 0, kind: "STORE", addr: "X0", value: "3", note: "Match, but older" },
       { slot: 1, kind: "LOAD", addr: "X1", value: "D$[X1]", note: "No match" },
       { slot: 2, kind: "STORE", addr: "X0", value: "4", note: "Match, still older" },
-      { slot: 3, kind: "STORE", addr: "X0", value: "5", note: "WINNER! Youngest older matching store!" },
+      { slot: 3, kind: "STORE", addr: "X0", value: "5", note: "Selected: youngest older matching store" },
     ],
     highlightSlot: 3,
-    dcacheX0: "0 (would be WRONG!)",
+    dcacheX0: "0 (stale until RT)",
     explanation:
-      "At Load X, the MOB and D$ are searched in PARALLEL. D$ still holds stale 0, so MOB forwards value 5 from Slot 3 (the YOUNGEST matching store that is OLDER than the load)! The forwarded load never even needs to wait for D$.",
+      "At Load X, the MOB and D$ are searched in parallel. D$ still holds stale 0, so the MOB forwards value 5 from Slot 3 (the youngest matching store older than the load). A forwarded load does not wait on D$.",
   },
   {
     title: "3. Stores Commit to D$ Strictly In-Order at RT (Head -> Tail)",
@@ -55,7 +55,7 @@ const MOB_STEPS: {
     highlightSlot: 0,
     dcacheX0: "3 -> 4 -> 5 (in exact program order)",
     explanation:
-      "At RT, the MOB head drains FIFO into the D$. Notice the multi-core caveat (L24 30:28): each core's private MOB is invisible to OTHER cores until retirement — creating memory consistency issues!",
+      "At RT, the MOB head drains in FIFO order into D$. Each core's private MOB is invisible to other cores until retirement, which creates memory consistency issues on multicores (L24 30:28).",
   },
 ];
 

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Cpu, GitBranch, Zap } from "lucide-react";
 import { ChipBadge } from "@/components/ui/ChipBadge";
+import { MathTex } from "@/components/ui/Math";
 
 export function ComplexityClusterLab() {
   const [widthN, setWidthN] = useState<number>(4);
@@ -126,10 +127,11 @@ export function ComplexityClusterLab() {
         <div className="lg:col-span-7 rounded-xl border border-border-default bg-blueprint-dots p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-extrabold text-ink">
-              Live MX Bypass Wiring: {effectiveK === 1 ? "Full N² Crossbar Spaghetti" : `${effectiveK} Clusters (Highway 401 Lanes!)`}
+              MX bypass wiring: {effectiveK === 1 ? "full mesh" : `${effectiveK} clusters (Highway 401 lanes)`}
             </span>
             <span className="font-mono text-xs font-bold text-rose-700">
-              {clusteredTotalPaths} MX paths {effectiveK > 1 ? `(down from ${unclusteredMxPaths}!)` : `(= ${widthN}²)`}
+              {clusteredTotalPaths} MX paths{" "}
+              {effectiveK > 1 ? `(down from ${unclusteredMxPaths})` : <MathTex tex={`(= ${widthN}^2)`} />}
             </span>
           </div>
 
@@ -248,36 +250,41 @@ export function ComplexityClusterLab() {
           </svg>
 
           <p className="text-[11px] text-ink-secondary mt-1">
-            Each ALU input has a <strong className="font-mono text-ink">({widthN}/{effectiveK})+1 = {clusteredMuxInputs}-input MUX</strong>.
+            Each ALU input needs a{" "}
+            <MathTex tex={`\\frac{${widthN}}{${effectiveK}} + 1 = ${clusteredMuxInputs}`} />-input MUX.
             {effectiveK > 1
-              ? " Dependent instructions are steered into the SAME cluster (compiler/HW) to avoid the 1–2 cycle inter-cluster penalty; RF is replicated per cluster with broadcast writes!"
-              : " Try switching K=2 to watch the N² bypass web get cut in half!"}
+              ? " The compiler or hardware steers dependent instructions into the same cluster to avoid the 1 to 2 cycle inter-cluster delay. Each cluster keeps a register-file replica, and all writes broadcast to every replica."
+              : " Select K=2 to see how clustering cuts the bypass wiring in half."}
           </p>
         </div>
 
         {/* Live Exam Formulas Readout */}
         <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 content-start">
           <div className="rounded-xl border border-border-default bg-surface p-3">
-            <p className="text-[10px] font-mono uppercase text-ink-muted">Stall Checks (N²)</p>
+            <p className="text-[10px] font-mono uppercase text-ink-muted">
+              Stall Checks (<MathTex tex="N^2" />)
+            </p>
             <p className="font-mono text-xl font-extrabold text-ink">{totalChecks}</p>
-            <p className="text-[11px] text-ink-secondary font-mono">
-              {intraChecks} intra + {loadUseChecks} ld-use
+            <p className="text-[11px] text-ink-secondary">
+              <MathTex tex={`${intraChecks} + ${loadUseChecks}`} /> (intra + ld-use)
             </p>
           </div>
 
           <div className="rounded-xl border border-border-default bg-surface p-3">
             <p className="text-[10px] font-mono uppercase text-ink-muted">MX MUX Size</p>
             <p className="font-mono text-xl font-extrabold text-amber-700">{clusteredMuxInputs}-input</p>
-            <p className="text-[11px] text-ink-secondary font-mono">
-              {effectiveK > 1 ? `was ${unclusteredMuxInputs} unclustered` : "formula: N + 1"}
+            <p className="text-[11px] text-ink-secondary">
+              {effectiveK > 1 ? `was ${unclusteredMuxInputs} unclustered` : <MathTex tex="N + 1" />}
             </p>
           </div>
 
           <div className="rounded-xl border border-border-default bg-surface p-3">
-            <p className="text-[10px] font-mono uppercase text-ink-muted">Total Bypass O(P·N²/K)</p>
+            <p className="text-[10px] font-mono uppercase text-ink-muted">
+              Bypass <MathTex tex="O(P \cdot N^2 / K)" />
+            </p>
             <p className="font-mono text-xl font-extrabold text-rose-700">{totalBypassComplexity}</p>
-            <p className="text-[11px] text-ink-secondary font-mono">
-              {depthP} lvls × {clusteredTotalPaths} paths
+            <p className="text-[11px] text-ink-secondary">
+              <MathTex tex={`${depthP} \\times ${clusteredTotalPaths}`} /> paths
             </p>
           </div>
 
@@ -286,43 +293,50 @@ export function ComplexityClusterLab() {
             <p className="font-mono text-xl font-extrabold text-blue-700">
               {rfReadPortsPerReplica}R / {rfWritePorts}W
             </p>
-            <p className="text-[11px] text-ink-secondary font-mono">Area/latency ∝ ports²</p>
+            <p className="text-[11px] text-ink-secondary">
+              Area/latency <MathTex tex="\propto (\text{ports})^2" />
+            </p>
           </div>
 
-          <div className="col-span-2 rounded-xl border border-amber-300 bg-amber-50/70 p-3 space-y-1">
+          <div className="col-span-2 rounded-xl border border-amber-300 bg-amber-50/70 p-3 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
-                <GitBranch className="h-3.5 w-3.5 text-amber-700" /> Branch-Penalty Amplification (T9 p.10)
+                <GitBranch className="h-3.5 w-3.5 text-amber-700" /> Branch-penalty amplification (T9 p.10)
               </span>
-              <span className="font-mono text-sm font-extrabold text-rose-700">{branchSlowdown.toFixed(2)}×</span>
+              <span className="font-mono text-sm font-extrabold text-rose-700">
+                <MathTex tex={`${branchSlowdown.toFixed(2)}\\times`} />
+              </span>
             </div>
-            <p className="text-[11px] text-amber-900">
-              Base CPI = 1/{widthN} = {baseCpi.toFixed(2)}. With 20% branches, 75% taken, 2-cycle penalty (+0.30 CPI),
-              slowdown = ({baseCpi.toFixed(2)} + 0.30) / {baseCpi.toFixed(2)} ={" "}
-              <strong className="font-mono">{branchSlowdown.toFixed(2)}×</strong> (1.3× for 1-wide → 1.6× for 2-wide →{" "}
-              <strong>2.2× for 4-wide</strong>)!
+            <p className="text-[11px] text-amber-900 leading-relaxed">
+              Base <MathTex tex={`\\text{CPI} = \\frac{1}{${widthN}} = ${baseCpi.toFixed(2)}`} />. With 20% branches,
+              75% taken, and a 2-cycle penalty (+0.30 CPI):{" "}
+              <MathTex
+                tex={`\\frac{${baseCpi.toFixed(2)} + 0.30}{${baseCpi.toFixed(2)}} = ${branchSlowdown.toFixed(2)}\\times`}
+              />{" "}
+              (1.3x at 1-wide, 1.6x at 2-wide, 2.2x at 4-wide).
             </p>
           </div>
 
           <div className="col-span-2 rounded-xl border border-rose-200 bg-rose-50/60 p-3 text-xs text-rose-950 space-y-1">
             <p className="font-extrabold flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-rose-600" /> Why Bypass Is WORSE Than Stall Logic (Both O(N²)):
+              <Zap className="h-3.5 w-3.5 text-rose-600" /> Why bypass hurts more than stall logic (both{" "}
+              <MathTex tex="O(N^2)" />)
             </p>
             <p className="text-[11.5px] leading-relaxed">
-              1) <strong>64-bit data wires</strong> vs 5-bit register IDs · 2) <strong>P levels</strong> (MX, WX...) vs 1 stall level ·
-              3) Must fit in <strong>1 clock cycle with the ALU</strong> (critical loop) · 4) Physical capacitive wires can&apos;t be precomputed!
+              Bypass moves 64-bit data instead of 5-bit register IDs, repeats across <MathTex tex="P" /> pipeline
+              levels, adds long capacitive wires, and must complete in one clock cycle alongside the ALU.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Quick Sweet-Spot Note */}
+      {/* Sweet-Spot Note */}
       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
         <Cpu className="h-4 w-4 text-ink-muted shrink-0" />
         <span>
-          <strong>Why widths saturated at 4–6:</strong> 4-wide is the performance sweet spot (sustained IPC ≈ 1.5–2), 2-wide for low power.
-          Fixes: <strong className="text-ink">N² bypass &amp; RF → Clustering</strong> ·{" "}
-          <strong className="text-ink">N² dependency checks → VLIW/EPIC</strong>.
+          Issue width saturates around 4 to 6 (4-wide gives about 1.5 to 2 sustained IPC; 2-wide targets low power).
+          Mitigations: clustering addresses <MathTex tex="N^2" /> bypass and RF ports, while VLIW/EPIC moves{" "}
+          <MathTex tex="N^2" /> dependency checks to the compiler.
         </span>
       </div>
     </div>

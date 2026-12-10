@@ -150,7 +150,7 @@ export const OOO_SCENARIOS: OooScenario[] = [
           "mulf IS in the SAME cycle (per same-cycle W->IS assumption)!",
           "ldf #2 DS into newly freed Load FU in the SAME cycle (per same-cycle W->DS)! RegStatus[f0] stays Load.",
         ],
-        trapCallout: "TA Clarification (2026-11-13): Scoreboard same-cycle W->IS depends on RF design — the exam will explicitly state whether it's allowed (RS1 says YES).",
+        trapCallout: "TA clarification (2026-11-13): scoreboard same-cycle W to IS depends on register-file design; the exam question states whether it is allowed (RS1 allows it).",
         regStatus: { f0: "Load", f1: "—", f2: "FPU1", r0: "—" },
         fus: [
           { tag: "1", fu: "ALU", busy: "N", op: "", rdst: "", r1: "", r2: "", t1: "", t2: "" },
@@ -232,7 +232,7 @@ export const OOO_SCENARIOS: OooScenario[] = [
         headline: "divf X(1/2); addi IS@9 (NOT blocked by WAR!)",
         events: [
           "divf starts 2-cycle X (cycle 9 of 9,10).",
-          "addi IS@9! Remember: WAR is checked at W, NOT at IS — so addi issues and executes normally!",
+          "addi IS@9: WAR is checked at W, not at IS, so addi issues and executes before waiting at W.",
         ],
         regStatus: { f0: "—", f1: "FPU2", f2: "—", r0: "ALU" },
         fus: [
@@ -245,7 +245,7 @@ export const OOO_SCENARIOS: OooScenario[] = [
       },
       {
         cycle: 10,
-        headline: "divf X(2/2) & addi X@10 — End of 10-Cycle Window",
+        headline: "divf X(2/2) and addi X@10 (end of 10-cycle window)",
         events: [
           "divf finishes X(10) and addi executes X(10) in parallel.",
           "What happens at C11? divf writes W@11, stf issues IS@11 (reads old r0), and ONLY AFTER stf reads r0 can addi write W@12 (WAR cleared)!",
@@ -320,7 +320,7 @@ export const OOO_SCENARIOS: OooScenario[] = [
       {
         cycle: 3,
         headline: "ldf #1 X; ldf #2 stalls ONLY for Structural (RS2 busy)",
-        events: ["ldf #1 X@3.", "ldf #2 stalls at DS — NOT because of WAW (Tomasulo has no WAW stalls!), purely because there is only 1 Load RS (RS2) and it's busy."],
+        events: ["ldf #1 X@3.", "ldf #2 stalls at DS for a structural hazard only (only 1 Load RS exists and RS2 is busy), not WAW."],
         cdb: null,
         regStatus: { f0: "RS2", f1: "—", f2: "RS4", r0: "—" },
         fus: [
@@ -515,7 +515,7 @@ export const OOO_SCENARIOS: OooScenario[] = [
       },
       {
         cycle: 3,
-        headline: "P6 SUPERPOWER! ldf X@3 frees Load RS -> ld DS@3 same cycle!",
+        headline: "ldf X@3 frees Load RS, allowing ld DS@3 in the same cycle",
         events: [
           "ldf enters X@3 -> in P6, RS is freed at X (NOT W!), because results are tagged by ROB#!",
           "ld r2, Y(r1) immediately reuses Load RS at DS@3 (ROB#3, V2=REG[r1]). RegStatus[r2]=ROB#3.",
@@ -815,7 +815,7 @@ export const SAX_COMPARISON = [
     insn: "addi r1, r1, #4",
     sb: { ds: "4", is: "5", x: "6", w: "9 (WAR!)" },
     tom: { ds: "4", is: "5", x: "6", w: "7 (NO WAR!)" },
-    diff: "Scoreboard stalls addi at W until stf reads r1 (IS8 -> W9). Tomasulo finishes W7 — saves 2 cycles!",
+    diff: "Scoreboard stalls addi at W until stf reads r1 (IS8, then W9). Tomasulo finishes at W7, saving 2 cycles.",
   },
   {
     insn: "ldf  f0, X(r1)",

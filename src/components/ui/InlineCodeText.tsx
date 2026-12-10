@@ -1,7 +1,12 @@
 import React from "react";
+import { MathTex } from "./Math";
 
+/**
+ * Renders plain text containing inline code (`code`) and inline LaTeX ($...$).
+ * Keeps data strings clean while rendering real KaTeX equations and monospace tokens.
+ */
 export function InlineCodeText({ text }: { text: string }) {
-  const parts = text.split(/(`[^`]+`)/g);
+  const parts = text.split(/(`[^`]+`|\$[^$]+\$)/g);
   return (
     <>
       {parts.map((part, idx) => {
@@ -14,6 +19,9 @@ export function InlineCodeText({ text }: { text: string }) {
               {part.slice(1, -1)}
             </code>
           );
+        }
+        if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+          return <MathTex key={idx} tex={part.slice(1, -1)} />;
         }
         return <React.Fragment key={idx}>{part}</React.Fragment>;
       })}

@@ -121,8 +121,8 @@ export function OooWalkthroughLab() {
               Stations, and clear ALL Register Status entries!
             </li>
             <li>
-              Handle the IRQ, then <strong>restart Dispatch from that exact non-retired instruction</strong> — now reading
-              clean architectural values straight from the RF!
+              Handle the IRQ, then restart Dispatch from that non-retired instruction, reading clean architectural
+              values from the RF.
             </li>
           </ol>
         </div>
@@ -416,7 +416,7 @@ export function OooWalkthroughLab() {
         <div className="rounded-xl border-2 border-blue-300 bg-surface overflow-hidden">
           <div className="bg-blue-50 border-b border-blue-200 px-3.5 py-2 flex items-center justify-between">
             <span className="text-xs font-extrabold text-blue-950">
-              Re-Order Buffer (ROB) — Circular Queue (Head = Next to Retire, Tail = Latest DS)
+              Re-Order Buffer (ROB): circular queue (Head = next to retire, Tail = latest DS)
             </span>
             <span className="font-mono text-[10px] font-bold text-blue-800">
               Greyed rows = Retired (freed!)

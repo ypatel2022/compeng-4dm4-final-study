@@ -135,7 +135,7 @@ export const VM_SCENARIOS: VmScenario[] = [
     offsetBits: 3,
     takenFrames: [2, 4],
     bitWidthRuleNote:
-      "Address width is explicitly 8-bit -> Offset = log2(8) = 3 bits, Page # = 8 - 3 = 5 bits (even though ceil(log2(10)) = 4, MSB is held 0).",
+      "Address width is 8 bits, so offset = $\\log_2(8) = 3$ bits and page number = $8 - 3 = 5$ bits (even though $\\lceil\\log_2(10)\\rceil = 4$, the MSB stays 0).",
     processes: [
       {
         id: "P0",
@@ -177,7 +177,7 @@ export const VM_SCENARIOS: VmScenario[] = [
     offsetBits: 3,
     takenFrames: [2, 4],
     bitWidthRuleNote:
-      "8-bit address width given -> Offset = 3 bits, Page # = 8 - 3 = 5 bits (MSB held 0).",
+      "Address width is 8 bits, so offset = $3$ bits and page number = $8 - 3 = 5$ bits (MSB stays 0).",
     processes: [
       {
         id: "P0",
@@ -211,7 +211,7 @@ export const VM_SCENARIOS: VmScenario[] = [
     offsetBits: 4,
     takenFrames: [2],
     bitWidthRuleNote:
-      "No fixed address width given -> Offset = log2(16) = 4 bits; Page bits = ceil(log2(max(12 pages, 6 frames))) = 4 bits -> 8-bit logical vs 7-bit physical (ceil(log2 96)).",
+      "No fixed address width given: offset = $\\log_2(16) = 4$ bits, page bits = $\\lceil\\log_2(\\max(12, 6))\\rceil = 4$ bits, giving an 8-bit logical space vs a 7-bit physical space ($\\lceil\\log_2(96)\\rceil = 7$).",
     processes: [
       {
         id: "P0",
@@ -243,7 +243,7 @@ export const VM_SCENARIOS: VmScenario[] = [
     pageBits: 3,
     offsetBits: 2,
     takenFrames: [0, 2, 3, 4, 6, 7],
-    bitWidthRuleNote: "5-bit address: 3-bit page/frame # (8 frames) | 2-bit offset (4 bytes/page).",
+    bitWidthRuleNote: "5-bit address: 3-bit page/frame number ($\\log_2(8) = 3$) and 2-bit offset ($\\log_2(4) = 2$).",
     processes: [
       {
         id: "P0",

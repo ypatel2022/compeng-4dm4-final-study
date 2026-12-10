@@ -20,47 +20,47 @@ const ACTION_INFO: Record<
   idle: {
     badge: "CLOSED / IDLE",
     tone: "slate",
-    title: "Bank Idle (Precharged)",
+    title: "Bank idle (precharged)",
     plainEnglish:
-      "Every 1-bit cell is just 1 Capacitor + 1 Access FET sitting in a 2D grid. Right now no wordline is active and the sense amplifier (row buffer) is empty.",
-    hardwareStep: "Click Activate (A) -> Read/Write (R/W) -> Precharge (P) in order to watch why A -> R/W -> P is mandatory!",
+      "Each 1-bit DRAM cell is 1 capacitor and 1 access FET in a 2D array. When the bank is closed, no wordline is driven and the sense amplifier holds no row.",
+    hardwareStep: "Click Activate (A), then Read/Write (R/W), then Precharge (P) to trace the required command order.",
     bankAfter: "No row open in sense amp",
   },
   activate: {
     badge: "A · ACTIVATE (RAS)",
     tone: "cobalt",
-    title: "Activate: Open an Entire Row into the Sense Amplifier",
+    title: "Activate: open one row into the sense amplifier",
     plainEnglish:
-      "The MS address bits drive the Row Decoder to fire ONE wordline. Every cell in that entire row dumps its tiny capacitor charge onto the bitlines — this DRAINS the cells (destructive read!). The Sense Amplifier boosts weak leaked voltages (e.g. 85% V0) back to crisp 0/1 logic levels and latches the whole row.",
-    hardwareStep: "Address MS bits -> Row Decoder -> Wordline -> Cells drain onto Bitlines -> Sense Amp amplifies & latches Row.",
-    bankAfter: "Row 2 is now OPEN in Sense Amp (cells are drained!)",
+      "The MS address bits drive the row decoder to fire one wordline. Every cell in that row dumps its capacitor charge onto the bitlines, which drains the cells (destructive read). The sense amplifier restores weak leaked voltages (such as 85% of V0) to full 0/1 levels and latches the row.",
+    hardwareStep: "Address MS bits -> Row Decoder -> Wordline -> Cells drain onto Bitlines -> Sense Amp amplifies and latches row.",
+    bankAfter: "Row 2 is open in the sense amp (cells are drained)",
   },
   rw: {
     badge: "R/W · READ / WRITE (CAS)",
     tone: "emerald",
-    title: "Read / Write: Pick Columns Directly From the Sense Amp",
+    title: "Read / Write: access columns inside the sense amp",
     plainEnglish:
-      "R/W NEVER touches the capacitor cells directly! The LS address bits drive the Column Decoder to select specific columns already sitting inside the Sense Amplifier latch. That's why consecutive hits to the same open row are super fast (15 ns)!",
-    hardwareStep: "Address LS bits -> Column Decoder -> Selects column(s) inside Sense Amp -> Data Out (or overwrite latch on Write).",
-    bankAfter: "Row 2 stays OPEN (ready for more fast Row Hits!)",
+      "Reads and writes never touch the capacitor cells directly. The LS address bits drive the column decoder to pick columns already latched in the sense amplifier. Consecutive hits to an open row stay at 15 ns.",
+    hardwareStep: "Address LS bits -> Column Decoder -> Selects columns in Sense Amp -> Data Out (or overwrites latch on Write).",
+    bankAfter: "Row 2 remains open for further row hits",
   },
   precharge: {
     badge: "P · PRECHARGE",
     tone: "amber",
-    title: "Precharge: Write Back the OLD Row & Close the Bank",
+    title: "Precharge: write back the old row and close the bank",
     plainEnglish:
-      "Before you can open any OTHER row, you MUST write the amplified row in the Sense Amplifier BACK into its drained cells — otherwise the data is lost forever! Then bitlines reset to ready state.",
-    hardwareStep: "Sense Amp latches -> drive full voltages back up Bitlines -> recharge Row 2 capacitors -> turn off Wordline.",
-    bankAfter: "Bank is CLOSED / IDLE (safe to Activate a new row!)",
+      "Before another row can open, the sense amplifier must write its amplified row back into the drained cells or that row's data is lost. Bitlines then return to the idle state.",
+    hardwareStep: "Sense Amp latches -> drive full levels back up Bitlines -> recharge Row 2 capacitors -> turn off Wordline.",
+    bankAfter: "Bank is closed and ready for a new Activate",
   },
   refresh: {
     badge: "REFRESH (~64 ms)",
     tone: "crimson",
-    title: "Refresh: Periodic Activate + Precharge on Every Row",
+    title: "Refresh: periodic Activate + Precharge on every row",
     plainEnglish:
-      "Even when untouched, tiny capacitors leak charge like a bucket with a pinhole. Every ~64 ms, the controller runs Activate + Precharge on every row to top up charge before bits flip. Distributed refresh spreads rows out to avoid Burst refresh's long offline pause.",
+      "Capacitors leak charge even when idle. Every 64 ms, the controller runs Activate and Precharge on every row to restore charge before bits flip. Distributed refresh spreads rows across time to avoid the long offline pause of burst refresh.",
     hardwareStep: "Every row every 64 ms: Activate (read + amplify) -> Precharge (restore). Bank is unavailable during refresh.",
-    bankAfter: "All capacitor charges restored (why DRAM is 'Dynamic'!)",
+    bankAfter: "Capacitor charge restored across the bank",
   },
 };
 

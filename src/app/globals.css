@@ -50,6 +50,11 @@ body {
   box-shadow: 0 2px 0 0 rgba(24, 24, 27, 0.14);
 }
 
+/* Harmonize KaTeX size with body font */
+.katex {
+  font-size: 1.04em;
+}
+
 /* Clean custom scrollbar for wide hardware tables */
 .hw-scroll::-webkit-scrollbar {
   height: 8px;

@@ -22,7 +22,7 @@ const NAV_ITEMS = [
   {
     href: "/",
     label: "Exam HQ",
-    subtitle: "Scope & Priority Radar",
+    subtitle: "Scope and priority map",
     icon: LayoutDashboard,
     accent: "text-zinc-900",
     badge: null,
@@ -209,11 +209,11 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
 
       <div className="mt-5 rounded-xl border border-amber-300/80 bg-amber-50/80 p-3 text-xs text-amber-950">
         <p className="font-bold flex items-center gap-1.5 mb-1">
-          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />5 ★ Starred Diagrams
+          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />5 Starred Diagrams
         </p>
         <p className="text-[11px] leading-relaxed text-amber-900">
-          Every bold-red Avenue item is tested as a table or diagram &ldquo;as presented in the lecture slides&rdquo;.
-          Drill all 5 interactive labs until mechanical.
+          Bold-red Avenue items are tested as tables or diagrams from the lecture slides. Practice all five labs until
+          each step is automatic.
         </p>
       </div>
     </div>
