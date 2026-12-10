@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg-canvas: #faf8f4;
   --bg-surface: #ffffff;
@@ -16,6 +18,18 @@
   --accent-emerald: #059669;
   --accent-crimson: #dc2626;
   --accent-teal: #0d9488;
+}
+
+html.dark {
+  --bg-canvas: #121210;
+  --bg-surface: #1b1a17;
+  --bg-subtle: #252420;
+  --border-default: #33312b;
+  --border-strong: #4a473e;
+  --text-primary: #f4f1ea;
+  --text-secondary: #c0bbb0;
+  --text-muted: #908a7e;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -45,9 +59,18 @@ body {
   background-size: 16px 16px;
 }
 
+html.dark .bg-blueprint-dots {
+  background-color: #161513;
+  background-image: radial-gradient(#34322b 1px, transparent 1px);
+}
+
 /* Tactile chip-pin keycap shadow */
 .chip-keycap {
   box-shadow: 0 2px 0 0 rgba(24, 24, 27, 0.14);
+}
+
+html.dark .chip-keycap {
+  box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.45);
 }
 
 /* Harmonize KaTeX size with body font */
@@ -61,22 +84,171 @@ body {
   width: 8px;
 }
 .hw-scroll::-webkit-scrollbar-track {
-  background: #f3efe6;
+  background: var(--bg-subtle);
   border-radius: 9999px;
 }
 .hw-scroll::-webkit-scrollbar-thumb {
   background: #c8bfb0;
   border-radius: 9999px;
 }
+html.dark .hw-scroll::-webkit-scrollbar-thumb {
+  background: #4a473e;
+}
 .hw-scroll::-webkit-scrollbar-thumb:hover {
   background: #a89e8e;
+}
+
+/*
+ * Semantic dark-mode harmonization for tinted callouts, badges, tables, and pipeline cells.
+ * Keeps every component high-contrast (WCAG AA) without duplicating dozens of dark: classes per cell.
+ */
+html.dark .bg-white,
+html.dark .bg-white\/90 {
+  background-color: #21201c !important;
+}
+html.dark .bg-stone-100 {
+  background-color: #272622 !important;
+}
+html.dark .bg-stone-200 {
+  background-color: #34322c !important;
+}
+html.dark .text-stone-500,
+html.dark .text-stone-600,
+html.dark .text-stone-700 {
+  color: #c2bdb2 !important;
+}
+html.dark .border-stone-300 {
+  border-color: #44423a !important;
+}
+
+/* Emerald tints */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/40 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900,
+html.dark .text-emerald-950 {
+  color: #6ee7b7 !important;
+}
+
+/* Amber tints */
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/40 {
+  background-color: rgba(245, 158, 11, 0.13) !important;
+}
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.24) !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300,
+html.dark .border-amber-300\/80 {
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #fcd34d !important;
+}
+
+/* Blue & Sky tints */
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/80,
+html.dark .bg-blue-50\/70,
+html.dark .bg-blue-50\/40,
+html.dark .bg-sky-50 {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+}
+html.dark .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.24) !important;
+}
+html.dark .border-blue-200,
+html.dark .border-blue-300,
+html.dark .border-sky-200 {
+  border-color: rgba(96, 165, 250, 0.36) !important;
+}
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-blue-900,
+html.dark .text-blue-950,
+html.dark .text-sky-900 {
+  color: #93c5fd !important;
+}
+
+/* Rose tints */
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/50 {
+  background-color: rgba(244, 63, 94, 0.13) !important;
+}
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.24) !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-300 {
+  border-color: rgba(251, 113, 133, 0.38) !important;
+}
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900,
+html.dark .text-rose-950 {
+  color: #fda4af !important;
+}
+
+/* Teal tints */
+html.dark .bg-teal-50,
+html.dark .bg-teal-50\/80,
+html.dark .bg-teal-50\/50 {
+  background-color: rgba(20, 184, 166, 0.13) !important;
+}
+html.dark .bg-teal-100 {
+  background-color: rgba(20, 184, 166, 0.24) !important;
+}
+html.dark .border-teal-200,
+html.dark .border-teal-300 {
+  border-color: rgba(45, 212, 191, 0.36) !important;
+}
+html.dark .text-teal-700,
+html.dark .text-teal-800,
+html.dark .text-teal-900,
+html.dark .text-teal-950 {
+  color: #5eead4 !important;
+}
+
+/* Dark-surface contrast for zinc-900 pill buttons */
+html.dark .bg-zinc-900 {
+  background-color: #2b2923;
+  border-color: #524e44;
+}
+html.dark .bg-zinc-900:hover {
+  background-color: #36332c;
 }
 
 @media print {
   .no-print {
     display: none !important;
   }
+  html.dark,
   body {
     background: #ffffff !important;
+    color: #18181b !important;
   }
 }

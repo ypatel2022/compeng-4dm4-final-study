@@ -152,14 +152,14 @@ export default function CheatsheetPage() {
           <h2 className="text-sm font-extrabold text-teal-800 border-b border-border-default pb-1.5">
             4. Spin locks (LL/SC) and VI, MSI, MESI coherence
           </h2>
-          <pre className="rounded-lg bg-zinc-950 text-zinc-100 p-2.5 font-mono text-[11px] overflow-x-auto leading-5">
-{`Acquire: ll   $r1, 0(&lock)   # TTSL: spin on reads while held
-         bnez $r1, Acquire    # 1 = held, keep polling without SC
-         addi $r1, $r1, 1     # set $r1 = 1
-         sc   $r1, 0(&lock)   # 1 = granted, 0 = failed
-         beqz $r1, Acquire    # opposite of swap's bnez
+          <pre className="rounded-lg bg-zinc-950 text-zinc-100 p-2.5 font-mono text-[10.5px] overflow-x-auto leading-5">
+{`Acquire: ll   $r1, 0(&lock)  # TTSL: read lock
+         bnez $r1, Acquire   # 1=held -> spin on reads
+         addi $r1, $r1, 1    # set $r1 = 1
+         sc   $r1, 0(&lock)  # 1=granted, 0=failed
+         beqz $r1, Acquire   # opposite of swap bnez
          # ... Critical Section ...
-Release: sw   $zero, 0(&lock) # plain store releases lock`}
+Release: sw   $zero, 0(&lock) # plain store releases`}
           </pre>
           <ul className="space-y-1.5 leading-relaxed">
             <li>

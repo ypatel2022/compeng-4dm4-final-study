@@ -143,14 +143,14 @@ export function DramBankDiagram() {
               width="100"
               height="95"
               rx="8"
-              fill={rowActive ? "#dbeafe" : "#ffffff"}
-              stroke={rowActive ? "#2563eb" : "#a8a29e"}
+              className={rowActive ? "fill-blue-100 dark:fill-blue-950/70" : "fill-[var(--bg-surface)]"}
+              stroke={rowActive ? "#3b82f6" : "#a8a29e"}
               strokeWidth="2"
             />
-            <text x="75" y="152" textAnchor="middle" fill="#18181b" fontSize="12" fontWeight="800">
+            <text x="75" y="152" textAnchor="middle" fill="var(--text-primary)" fontSize="12" fontWeight="800">
               Row
             </text>
-            <text x="75" y="168" textAnchor="middle" fill="#18181b" fontSize="12" fontWeight="800">
+            <text x="75" y="168" textAnchor="middle" fill="var(--text-primary)" fontSize="12" fontWeight="800">
               Decoder
             </text>
 
@@ -184,12 +184,12 @@ export function DramBankDiagram() {
               width="225"
               height="118"
               rx="10"
-              fill="#ffffff"
-              fillOpacity="0.88"
+              fill="var(--bg-surface)"
+              fillOpacity="0.92"
               stroke="#78716c"
               strokeWidth="2"
             />
-            <text x="307" y="114" textAnchor="middle" fill="#57534e" fontSize="10" fontWeight="700" fontFamily="monospace">
+            <text x="307" y="114" textAnchor="middle" fill="var(--text-secondary)" fontSize="10" fontWeight="700" fontFamily="monospace">
               2D CELL ARRAY (1 BANK)
             </text>
 
@@ -254,7 +254,7 @@ export function DramBankDiagram() {
             ))}
 
             {/* Direction label on bitlines */}
-            <text x="307" y="232" textAnchor="middle" fill="#52525b" fontSize="10" fontWeight="700" fontFamily="monospace">
+            <text x="307" y="232" textAnchor="middle" fill="var(--text-secondary)" fontSize="10" fontWeight="700" fontFamily="monospace">
               {action === "activate"
                 ? "↓ Bitlines: charge drains into Sense Amp ↓"
                 : action === "precharge"
@@ -271,25 +271,25 @@ export function DramBankDiagram() {
               width="225"
               height="38"
               rx="8"
-              fill={senseLit ? "#ecfdf5" : "#f5f5f4"}
-              stroke={senseLit ? "#059669" : "#a8a29e"}
+              className={senseLit ? "fill-emerald-50 dark:fill-emerald-950/60" : "fill-[var(--bg-subtle)]"}
+              stroke={senseLit ? "#10b981" : "#a8a29e"}
               strokeWidth="2"
             />
-            <text x="307" y="263" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="800">
+            <text x="307" y="263" textAnchor="middle" className="fill-emerald-900 dark:fill-emerald-300" fontSize="11" fontWeight="800">
               Sense Amplifier (Row Buffer Latch)
             </text>
-            <text x="307" y="277" textAnchor="middle" fill="#047857" fontSize="9.5" fontFamily="monospace">
-              {senseLit ? "Row 2 LATCHED [Col0][Col1][Col2][Col3][Col4]" : "(empty — bank closed)"}
+            <text x="307" y="277" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400" fontSize="9" fontFamily="monospace">
+              {senseLit ? "Row 2 latched [C0 | C1 | C2 | C3 | C4]" : "(empty, bank closed)"}
             </text>
 
             {/* LS bits wire -> Column Decoder */}
             <path
               d="M 180 58 L 180 296 L 195 296"
-              stroke={colLit ? "#059669" : "#a1a1aa"}
+              stroke={colLit ? "#10b981" : "#a1a1aa"}
               strokeWidth={colLit ? 3 : 1.8}
               fill="none"
             />
-            <text x="130" y="292" fill={colLit ? "#047857" : "#71717a"} fontSize="10" fontWeight="700" fontFamily="monospace">
+            <text x="130" y="292" className={colLit ? "fill-emerald-700 dark:fill-emerald-400" : "fill-[var(--text-muted)]"} fontSize="10" fontWeight="700" fontFamily="monospace">
               LS bits
             </text>
 
@@ -300,45 +300,45 @@ export function DramBankDiagram() {
               width="225"
               height="36"
               rx="8"
-              fill={colLit ? "#d1fae5" : "#ffffff"}
-              stroke={colLit ? "#059669" : "#a8a29e"}
+              className={colLit ? "fill-emerald-100 dark:fill-emerald-950/80" : "fill-[var(--bg-surface)]"}
+              stroke={colLit ? "#10b981" : "#a8a29e"}
               strokeWidth="2"
             />
-            <text x="307" y="312" textAnchor="middle" fill="#18181b" fontSize="11" fontWeight="800">
-              Column Decoder {colLit ? "-> DATA OUT (Col 2)!" : "-> Data Bus"}
+            <text x="307" y="312" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="800">
+              Column Decoder {colLit ? "-> DATA OUT (Col 2)" : "-> Data Bus"}
             </text>
 
             {/* 1C + 1FET Cell Inset */}
-            <rect x="442" y="98" width="144" height="142" rx="10" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1.5" />
-            <text x="514" y="116" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="800">
+            <rect x="442" y="98" width="144" height="142" rx="10" className="fill-amber-50 dark:fill-amber-950/40" stroke="#f59e0b" strokeWidth="1.5" />
+            <text x="514" y="116" textAnchor="middle" className="fill-amber-900 dark:fill-amber-300" fontSize="10.5" fontWeight="800">
               1-BIT DRAM CELL
             </text>
             {/* FET + Cap mini schematic */}
-            <line x1="462" y1="145" x2="565" y2="145" stroke="#2563eb" strokeWidth="2" />
-            <text x="514" y="139" textAnchor="middle" fill="#1d4ed8" fontSize="9" fontFamily="monospace">
+            <line x1="462" y1="145" x2="565" y2="145" stroke="#3b82f6" strokeWidth="2" />
+            <text x="514" y="139" textAnchor="middle" className="fill-blue-700 dark:fill-blue-300" fontSize="9" fontFamily="monospace">
               Wordline (FET Gate)
             </text>
             {/* FET body */}
-            <rect x="498" y="152" width="32" height="18" rx="3" fill="#ffffff" stroke="#18181b" strokeWidth="1.5" />
-            <text x="514" y="164" textAnchor="middle" fill="#18181b" fontSize="9" fontWeight="700">
+            <rect x="498" y="152" width="32" height="18" rx="3" fill="var(--bg-surface)" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <text x="514" y="164" textAnchor="middle" fill="var(--text-primary)" fontSize="9" fontWeight="700">
               FET
             </text>
             {/* Bitline */}
-            <line x1="462" y1="161" x2="498" y2="161" stroke="#059669" strokeWidth="2" />
-            <text x="478" y="175" textAnchor="middle" fill="#047857" fontSize="8.5" fontFamily="monospace">
+            <line x1="462" y1="161" x2="498" y2="161" stroke="#10b981" strokeWidth="2" />
+            <text x="478" y="175" textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400" fontSize="8.5" fontFamily="monospace">
               BL
             </text>
             {/* Capacitor */}
-            <line x1="530" y1="161" x2="552" y2="161" stroke="#18181b" strokeWidth="1.5" />
-            <line x1="552" y1="161" x2="552" y2="180" stroke="#18181b" strokeWidth="1.5" />
-            <line x1="540" y1="180" x2="564" y2="180" stroke="#18181b" strokeWidth="2.5" />
-            <line x1="540" y1="188" x2="564" y2="188" stroke="#18181b" strokeWidth="2.5" />
-            <line x1="552" y1="188" x2="552" y2="202" stroke="#18181b" strokeWidth="1.5" />
-            <line x1="543" y1="202" x2="561" y2="202" stroke="#18181b" strokeWidth="1.5" />
-            <text x="514" y="218" textAnchor="middle" fill="#78350f" fontSize="9" fontWeight="700">
+            <line x1="530" y1="161" x2="552" y2="161" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <line x1="552" y1="161" x2="552" y2="180" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <line x1="540" y1="180" x2="564" y2="180" stroke="var(--text-primary)" strokeWidth="2.5" />
+            <line x1="540" y1="188" x2="564" y2="188" stroke="var(--text-primary)" strokeWidth="2.5" />
+            <line x1="552" y1="188" x2="552" y2="202" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <line x1="543" y1="202" x2="561" y2="202" stroke="var(--text-primary)" strokeWidth="1.5" />
+            <text x="514" y="218" textAnchor="middle" className="fill-amber-900 dark:fill-amber-200" fontSize="9" fontWeight="700">
               1 Cap + 1 Access FET
             </text>
-            <text x="514" y="231" textAnchor="middle" fill="#92400e" fontSize="8.5">
+            <text x="514" y="231" textAnchor="middle" className="fill-amber-800 dark:fill-amber-300" fontSize="8.5">
               Charge = 1 · Empty = 0
             </text>
           </svg>

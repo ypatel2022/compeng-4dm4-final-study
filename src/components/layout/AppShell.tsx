@@ -17,6 +17,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useProgress } from "./ProgressContext";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
   {
@@ -24,7 +25,7 @@ const NAV_ITEMS = [
     label: "Exam HQ",
     subtitle: "Scope and priority map",
     icon: LayoutDashboard,
-    accent: "text-zinc-900",
+    accent: "text-ink",
     badge: null,
   },
   {
@@ -102,14 +103,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </p>
           </div>
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex items-center justify-center rounded-lg border border-border-default bg-surface p-2 text-ink hover:bg-subtle"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex items-center justify-center rounded-lg border border-border-default bg-surface p-2 text-ink hover:bg-subtle"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Mobile Drawer */}
@@ -141,23 +145,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Primary Navigation" className="flex-1 overflow-y-auto p-3.5">
           <SidebarContent pathname={pathname} />
         </nav>
-        <div className="p-4 border-t border-border-default bg-subtle/60">
-          <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="font-semibold text-ink flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              Exam Readiness
-            </span>
-            <span className="font-mono font-bold text-ink">{percentMastered}%</span>
+        <div className="p-4 border-t border-border-default bg-subtle/60 space-y-3">
+          <ThemeToggle />
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold text-ink flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                Exam Readiness
+              </span>
+              <span className="font-mono font-bold text-ink">{percentMastered}%</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-border-default overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                style={{ width: `${percentMastered}%` }}
+              />
+            </div>
+            <p className="mt-1.5 text-[11px] text-ink-muted">
+              {masteredCount} of {totalTopics} exam checkpoints mastered
+            </p>
           </div>
-          <div className="h-2 w-full rounded-full bg-border-default overflow-hidden">
-            <div
-              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-              style={{ width: `${percentMastered}%` }}
-            />
-          </div>
-          <p className="mt-1.5 text-[11px] text-ink-muted">
-            {masteredCount} of {totalTopics} exam checkpoints mastered
-          </p>
         </div>
       </aside>
 

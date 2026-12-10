@@ -150,9 +150,8 @@ export function ComplexityClusterLab() {
                       width={maxX - minX}
                       height={198}
                       rx={12}
-                      fill="#ecfdf5"
-                      fillOpacity={0.55}
-                      stroke="#059669"
+                      className="fill-emerald-50/60 dark:fill-emerald-950/35"
+                      stroke="#10b981"
                       strokeWidth={1.5}
                       strokeDasharray="5 4"
                     />
@@ -160,7 +159,7 @@ export function ComplexityClusterLab() {
                       x={(minX + maxX) / 2}
                       y={27}
                       textAnchor="middle"
-                      fill="#065f46"
+                      className="fill-emerald-800 dark:fill-emerald-300"
                       fontSize="10"
                       fontWeight="800"
                       fontFamily="monospace"
@@ -221,15 +220,15 @@ export function ComplexityClusterLab() {
                 {/* MUX trapezoid */}
                 <polygon
                   points={`${p.x - 20},48 ${p.x + 20},48 ${p.x + 14},74 ${p.x - 14},74`}
-                  fill="#fef3c7"
-                  stroke="#d97706"
+                  className="fill-amber-100 dark:fill-amber-950/70"
+                  stroke="#f59e0b"
                   strokeWidth="1.5"
                 />
-                <text x={p.x} y={64} textAnchor="middle" fill="#92400e" fontSize="9" fontWeight="800" fontFamily="monospace">
+                <text x={p.x} y={64} textAnchor="middle" className="fill-amber-900 dark:fill-amber-300" fontSize="9" fontWeight="800" fontFamily="monospace">
                   {clusteredMuxInputs}:1
                 </text>
                 {/* Wire MUX -> ALU */}
-                <line x1={p.x} y1={74} x2={p.x} y2={98} stroke="#18181b" strokeWidth="1.5" />
+                <line x1={p.x} y1={74} x2={p.x} y2={98} stroke="var(--text-primary)" strokeWidth="1.5" />
                 {/* ALU box */}
                 <rect
                   x={p.x - 20}

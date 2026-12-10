@@ -23,13 +23,22 @@ export const metadata: Metadata = {
     "Interactive study guide and architecture simulators for the COMPENG 4DM4 Computer Architecture final exam.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("compeng4dm4-theme");var d=t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("dark");}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <ProgressProvider>
           <AppShell>{children}</AppShell>
