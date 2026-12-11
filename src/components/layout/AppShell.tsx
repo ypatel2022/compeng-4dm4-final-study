@@ -15,6 +15,7 @@ import {
   X,
   Star,
   CheckCircle2,
+  PlayCircle,
 } from "lucide-react";
 import { useProgress } from "./ProgressContext";
 import { ThemeToggle } from "./ThemeToggle";
@@ -62,6 +63,15 @@ const NAV_ITEMS = [
     icon: HardDrive,
     accent: "text-blue-700",
     badge: "MED",
+    badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
+  },
+  {
+    href: "/watch-guide",
+    label: "Watch & Study Guide",
+    subtitle: "Lectures, timestamps & tutorials",
+    icon: PlayCircle,
+    accent: "text-blue-700",
+    badge: "MAP",
     badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
   },
   {
