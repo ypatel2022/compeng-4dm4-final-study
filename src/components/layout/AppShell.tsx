@@ -67,12 +67,11 @@ const NAV_ITEMS = [
   },
   {
     href: "/watch-guide",
-    label: "Watch & Study Guide",
-    subtitle: "Lectures, timestamps & tutorials",
+    label: "Watch Checklist",
+    subtitle: "Lectures & tutorials",
     icon: PlayCircle,
     accent: "text-blue-700",
-    badge: "MAP",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
+    badge: null,
   },
   {
     href: "/exam-drill",
