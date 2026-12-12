@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useCallback, useMemo, useSyncExternalStore } from "react";
-import { CheckCircle2, Circle, RotateCcw } from "lucide-react";
-import { SKIPPED_VIDEOS, WATCH_GROUPS } from "@/data/watch-guide";
+import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { CheckCircle2, Circle, FileText, Play, RotateCcw } from "lucide-react";
+import { SKIPPED_VIDEOS, WATCH_GROUPS, WatchEntry } from "@/data/watch-guide";
+import { LocalVideoModal } from "@/components/video/LocalVideoModal";
 
 const WATCH_STORAGE_KEY = "compeng4dm4-watched-v2";
 const EMPTY_WATCHED = "{}";
@@ -54,6 +55,7 @@ const ALL_ITEMS = WATCH_GROUPS.flatMap((g) => g.items);
 export default function WatchGuidePage() {
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const watched = useMemo(() => parseWatched(raw), [raw]);
+  const [activeVideo, setActiveVideo] = useState<{ entry: WatchEntry; startSec: number } | null>(null);
 
   const toggle = useCallback((id: string) => {
     const curr = parseWatched(getSnapshot());
@@ -86,8 +88,10 @@ export default function WatchGuidePage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-ink">Watch checklist</h1>
           <div className="flex items-center gap-3 text-xs font-mono text-ink-muted">
             <span>
-              <strong className="text-ink">{doneCount}/{ALL_ITEMS.length}</strong> done ·{" "}
-              ~{(remainingMin / 90).toFixed(1)}h left at 1.5x
+              <strong className="text-ink">
+                {doneCount}/{ALL_ITEMS.length}
+              </strong>{" "}
+              done · ~{(remainingMin / 90).toFixed(1)}h left at 1.5x
             </span>
             {doneCount > 0 && (
               <button
@@ -121,36 +125,86 @@ export default function WatchGuidePage() {
               <div className="rounded-xl border border-border-default bg-surface divide-y divide-border-default overflow-hidden">
                 {group.items.map((item) => {
                   const checked = Boolean(watched[item.id]);
+                  const firstStart = item.segments?.[0]?.startSec ?? 0;
+
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
-                      onClick={() => toggle(item.id)}
-                      aria-pressed={checked}
-                      className={`w-full flex items-start gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
-                        checked ? "bg-subtle/60" : "hover:bg-subtle/40"
+                      className={`flex items-start gap-3 px-4 py-3 transition-colors ${
+                        checked ? "bg-subtle/60" : "hover:bg-subtle/30"
                       }`}
                     >
-                      {checked ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                      ) : (
-                        <Circle className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
-                      )}
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggle(item.id)}
+                        aria-pressed={checked}
+                        aria-label={`Mark ${item.title} as ${checked ? "unwatched" : "watched"}`}
+                        className="mt-0.5 shrink-0 cursor-pointer"
+                      >
+                        {checked ? (
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        ) : (
+                          <Circle className="h-4 w-4 text-ink-muted hover:text-ink" />
+                        )}
+                      </button>
+
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span
-                            className={`text-sm font-bold ${
+                            onClick={() => toggle(item.id)}
+                            className={`text-sm font-bold cursor-pointer ${
                               checked ? "line-through text-ink-muted" : "text-ink"
                             }`}
                           >
                             {item.title}
                           </span>
-                          <span className="font-mono text-[11px] text-ink-muted shrink-0">~{item.minutes}m</span>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="font-mono text-[11px] text-ink-muted mr-1">~{item.minutes}m</span>
+                            {item.hasVideo && (
+                              <button
+                                type="button"
+                                onClick={() => setActiveVideo({ entry: item, startSec: firstStart })}
+                                className="inline-flex items-center gap-1 rounded-md bg-zinc-900 text-amber-300 px-2.5 py-1 text-xs font-bold hover:bg-zinc-800 transition-colors cursor-pointer chip-keycap"
+                              >
+                                <Play className="h-3 w-3 fill-current" /> Watch
+                              </button>
+                            )}
+                            {item.pdfId && (
+                              <a
+                                href={`/api/local-media?id=${encodeURIComponent(item.pdfId)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-surface px-2 py-1 text-xs font-semibold text-ink-secondary hover:bg-subtle hover:text-ink"
+                              >
+                                <FileText className="h-3 w-3" /> PDF
+                              </a>
+                            )}
+                          </div>
                         </div>
-                        <p className="font-mono text-xs text-blue-700">{item.watchPart}</p>
+
+                        {/* Clickable timestamp chips that jump straight into that part of the video */}
+                        {item.hasVideo && item.segments && item.segments.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {item.segments.map((seg, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setActiveVideo({ entry: item, startSec: seg.startSec })}
+                                className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50/70 px-2 py-0.5 text-xs text-blue-800 hover:border-blue-400 transition-colors cursor-pointer"
+                              >
+                                <span className="font-mono font-bold">{seg.range}</span>
+                                <span className="text-ink-secondary">· {seg.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="font-mono text-xs text-blue-700">{item.watchPart}</p>
+                        )}
+
                         {item.note && <p className="text-xs text-ink-secondary">{item.note}</p>}
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -170,6 +224,18 @@ export default function WatchGuidePage() {
           ))}
         </ul>
       </details>
+
+      {/* Local Video Player Modal */}
+      {activeVideo && (
+        <LocalVideoModal
+          key={`${activeVideo.entry.id}-${activeVideo.startSec}`}
+          entry={activeVideo.entry}
+          initialStartSec={activeVideo.startSec}
+          isWatched={Boolean(watched[activeVideo.entry.id])}
+          onToggleWatched={() => toggle(activeVideo.entry.id)}
+          onClose={() => setActiveVideo(null)}
+        />
+      )}
     </div>
   );
 }
