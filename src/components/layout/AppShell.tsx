@@ -68,10 +68,19 @@ const NAV_ITEMS = [
   {
     href: "/watch-guide",
     label: "Watch Checklist",
-    subtitle: "Lectures & tutorials",
+    subtitle: "4DM4 lectures & tutorials",
     icon: PlayCircle,
     accent: "text-blue-700",
     badge: null,
+  },
+  {
+    href: "/watch-4dk",
+    label: "4DK4 Lectures",
+    subtitle: "Networks watch checklist",
+    icon: PlayCircle,
+    accent: "text-teal-700",
+    badge: "4DK4",
+    badgeClass: "bg-teal-100 text-teal-800 border-teal-300",
   },
   {
     href: "/exam-drill",

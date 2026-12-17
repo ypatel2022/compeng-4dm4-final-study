@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -10,6 +10,7 @@ import {
   Play,
   RotateCcw,
   RotateCw,
+  Subtitles,
   Volume2,
   VolumeX,
   X,
@@ -18,6 +19,13 @@ import { WatchEntry } from "@/data/watch-guide";
 
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2] as const;
 const SPEED_STORAGE_KEY = "compeng4dm4-video-speed";
+const CAPTIONS_STORAGE_KEY = "compeng4dm4-captions-on";
+
+interface CaptionCue {
+  start: number;
+  end: number;
+  text: string;
+}
 
 type WebkitDoc = Document & {
   webkitFullscreenElement?: Element | null;
@@ -55,6 +63,17 @@ function getSavedSpeed(): number {
   return 1.5;
 }
 
+function getSavedCaptions(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const val = window.localStorage.getItem(CAPTIONS_STORAGE_KEY);
+    if (val === "false") return false;
+  } catch {
+    // ignore
+  }
+  return true;
+}
+
 export function LocalVideoModal({
   entry,
   initialStartSec,
@@ -78,11 +97,50 @@ export function LocalVideoModal({
   const [currentTime, setCurrentTime] = useState(initialStartSec);
   const [duration, setDuration] = useState(0);
   const [speed, setSpeed] = useState<number>(() => getSavedSpeed());
+  const [captionsOn, setCaptionsOn] = useState<boolean>(() => getSavedCaptions());
+  const [cues, setCues] = useState<CaptionCue[]>([]);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [hudText, setHudText] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
+
+  // Fetch local transcript captions for this lecture
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/local-captions?id=${encodeURIComponent(entry.id)}`)
+      .then((res) => (res.ok ? res.json() : { cues: [] }))
+      .then((data: { cues?: CaptionCue[] }) => {
+        if (!cancelled) setCues(data.cues ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setCues([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [entry.id]);
+
+  // Binary search active caption cue for currentTime
+  const activeCaption = useMemo(() => {
+    if (!captionsOn || cues.length === 0) return null;
+    let lo = 0;
+    let hi = cues.length - 1;
+    let matchIdx = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (cues[mid].start <= currentTime) {
+        matchIdx = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    if (matchIdx >= 0 && currentTime <= cues[matchIdx].end) {
+      return cues[matchIdx].text;
+    }
+    return null;
+  }, [captionsOn, cues, currentTime]);
 
   const showHud = useCallback((text: string) => {
     setHudText(text);
@@ -113,6 +171,19 @@ export function LocalVideoModal({
     },
     [showHud]
   );
+
+  const toggleCaptions = useCallback(() => {
+    setCaptionsOn((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(CAPTIONS_STORAGE_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      showHud(next ? "CC On" : "CC Off");
+      return next;
+    });
+  }, [showHud]);
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
@@ -202,7 +273,7 @@ export function LocalVideoModal({
     };
   }, []);
 
-  // Keyboard shortcuts: Left/Right = 5s, Space/K = play/pause, F = fullscreen, M = mute, [/] = speed, Esc = close
+  // Keyboard shortcuts: Left/Right = 5s, Space/K = play/pause, C = captions, F = fullscreen, M = mute, [/] = speed, Esc = close
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -217,6 +288,9 @@ export function LocalVideoModal({
       } else if (e.key === " " || e.key.toLowerCase() === "k") {
         e.preventDefault();
         togglePlay();
+      } else if (e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        toggleCaptions();
       } else if (e.key.toLowerCase() === "f") {
         e.preventDefault();
         toggleFullscreen();
@@ -239,7 +313,7 @@ export function LocalVideoModal({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [seekBy, togglePlay, toggleFullscreen, toggleMute, speed, applySpeed, onClose]);
+  }, [seekBy, togglePlay, toggleCaptions, toggleFullscreen, toggleMute, speed, applySpeed, onClose]);
 
   const handleLoadedMetadata = () => {
     const v = videoRef.current;
@@ -270,7 +344,7 @@ export function LocalVideoModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-2 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xs p-2 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -283,12 +357,12 @@ export function LocalVideoModal({
         className={`relative flex flex-col bg-black text-zinc-100 overflow-hidden ${
           isFullscreen
             ? `w-screen h-screen rounded-none border-0 ${hideOverlay ? "cursor-none" : ""}`
-            : "w-full max-w-5xl rounded-2xl border border-zinc-800 shadow-2xl"
+            : "w-[96vw] h-[93vh] rounded-2xl border border-zinc-800 shadow-2xl"
         }`}
       >
         {/* Top Header (floating auto-hide overlay in fullscreen) */}
         <div
-          className={`flex items-center justify-between gap-3 px-4 py-3 z-20 transition-opacity duration-200 ${
+          className={`flex items-center justify-between gap-3 px-4 py-2.5 z-20 shrink-0 transition-opacity duration-200 ${
             isFullscreen
               ? `absolute top-0 inset-x-0 bg-gradient-to-b from-black/85 via-black/45 to-transparent ${
                   hideOverlay ? "opacity-0 pointer-events-none" : "opacity-100"
@@ -330,12 +404,8 @@ export function LocalVideoModal({
           </div>
         </div>
 
-        {/* Video Viewport — fills 100% of screen in fullscreen */}
-        <div
-          className={`relative bg-black flex items-center justify-center overflow-hidden ${
-            isFullscreen ? "w-full h-full flex-1" : "flex-1 min-h-[240px] max-h-[68vh]"
-          }`}
-        >
+        {/* Video Viewport — scales cleanly to fill 100% of modal or fullscreen */}
+        <div className="relative flex-1 min-h-0 w-full bg-black flex items-center justify-center overflow-hidden">
           {loadError ? (
             <div className="p-8 text-center space-y-2">
               <p className="text-sm font-bold text-rose-400">Could not load local video file.</p>
@@ -364,13 +434,28 @@ export function LocalVideoModal({
               onDoubleClick={toggleFullscreen}
               playsInline
               preload="metadata"
-              className={`w-full h-full object-contain ${hideOverlay ? "cursor-none" : "cursor-pointer"} ${
-                isFullscreen ? "max-h-none" : "max-h-[68vh]"
-              }`}
+              className={`w-full h-full object-contain ${hideOverlay ? "cursor-none" : "cursor-pointer"}`}
             />
           )}
 
-          {/* Brief center HUD pill for -5s / +5s / speed / play */}
+          {/* Crisp Caption Subtitle Overlay */}
+          {activeCaption && (
+            <div
+              className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-4 sm:px-10 transition-all duration-200 ${
+                isFullscreen ? (hideOverlay ? "bottom-8" : "bottom-36") : "bottom-4"
+              }`}
+            >
+              <p
+                className={`max-w-4xl rounded-xl bg-black/82 border border-white/10 px-4 py-2 text-center font-medium leading-snug text-white shadow-xl ${
+                  isFullscreen ? "text-lg sm:text-xl md:text-2xl" : "text-sm sm:text-base md:text-lg"
+                }`}
+              >
+                {activeCaption}
+              </p>
+            </div>
+          )}
+
+          {/* Brief center HUD pill for -5s / +5s / speed / play / CC */}
           {hudText && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
               <span className="rounded-xl bg-black/75 border border-white/15 px-4 py-2 font-mono text-sm font-bold text-amber-300 shadow-lg">
@@ -382,7 +467,7 @@ export function LocalVideoModal({
 
         {/* Controls Bar (floating auto-hide overlay in fullscreen) */}
         <div
-          className={`px-4 pt-3 pb-3.5 space-y-3 z-20 transition-opacity duration-200 ${
+          className={`px-4 pt-3 pb-3.5 space-y-2.5 z-20 shrink-0 transition-opacity duration-200 ${
             isFullscreen
               ? `absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/65 to-transparent pt-8 ${
                   hideOverlay ? "opacity-0 pointer-events-none" : "opacity-100"
@@ -461,6 +546,23 @@ export function LocalVideoModal({
             </div>
 
             <div className="flex items-center gap-2">
+              {/* CC Captions Toggle */}
+              <button
+                type="button"
+                onClick={toggleCaptions}
+                aria-pressed={captionsOn}
+                aria-label={captionsOn ? "Turn captions off" : "Turn captions on"}
+                title="Captions (C)"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 h-9 font-mono text-xs font-bold transition-colors cursor-pointer ${
+                  captionsOn
+                    ? "border-amber-400/70 bg-amber-400/20 text-amber-300"
+                    : "border-zinc-800 bg-zinc-900/90 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                }`}
+              >
+                <Subtitles className="h-4 w-4" /> CC
+              </button>
+
+              {/* Speed selector */}
               <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-900/90 p-0.5 font-mono text-xs">
                 {SPEEDS.map((s) => (
                   <button
@@ -523,7 +625,7 @@ export function LocalVideoModal({
                 })}
               </div>
               <span className="font-mono text-[10px] text-zinc-400 hidden md:inline">
-                Space Play · ←/→ 5s · [ / ] Speed · F Fullscreen · M Mute
+                Space Play · ←/→ 5s · C Captions · [ / ] Speed · F Fullscreen · M Mute
               </span>
             </div>
           )}

@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  allowedDevOrigins: ["100.x.y.z", "*.ts.net"],
+  
 };
 
 export default nextConfig;
+  
