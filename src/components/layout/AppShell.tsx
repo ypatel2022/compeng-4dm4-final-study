@@ -1,126 +1,355 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  Activity,
+  Check,
+  CheckCircle2,
+  ChevronDown,
   Cpu,
+  FileText,
+  Flame,
   HardDrive,
   Layers,
-  Network,
-  Flame,
-  FileText,
   LayoutDashboard,
   Menu,
-  X,
-  Star,
-  CheckCircle2,
+  Network,
   PlayCircle,
+  Radio,
+  RefreshCw,
+  Route,
+  Star,
+  X,
 } from "lucide-react";
-import { useProgress } from "./ProgressContext";
+import { CourseId, useProgress } from "./ProgressContext";
 import { ThemeToggle } from "./ThemeToggle";
 
-const NAV_ITEMS = [
+interface NavItem {
+  href: string;
+  label: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accent: string;
+  badge: string | null;
+  badgeClass?: string;
+}
+
+const COURSES: Record<
+  CourseId,
   {
-    href: "/",
-    label: "Exam HQ",
-    subtitle: "Scope and priority map",
-    icon: LayoutDashboard,
-    accent: "text-ink",
-    badge: null,
+    id: CourseId;
+    shortCode: string;
+    code: string;
+    name: string;
+    subtitle: string;
+    homeHref: string;
+    chipClass: string;
+    navItems: NavItem[];
+    calloutTitle: string;
+    calloutBody: string;
+  }
+> = {
+  "4dm": {
+    id: "4dm",
+    shortCode: "4DM",
+    code: "COMPENG 4DM4",
+    name: "Computer Architecture",
+    subtitle: "Fall 2026 Final Studio",
+    homeHref: "/",
+    chipClass: "bg-zinc-900 text-amber-300",
+    navItems: [
+      {
+        href: "/",
+        label: "Exam HQ",
+        subtitle: "Scope and priority map",
+        icon: LayoutDashboard,
+        accent: "text-ink",
+        badge: null,
+      },
+      {
+        href: "/ooo",
+        label: "Out-of-Order",
+        subtitle: "Scoreboard · Tomasulo · P6",
+        icon: Cpu,
+        accent: "text-emerald-700",
+        badge: "HEAVIEST",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+      },
+      {
+        href: "/superscalar",
+        label: "Superscalar",
+        subtitle: "2-Way Pipeline · N² · Cluster",
+        icon: Layers,
+        accent: "text-amber-700",
+        badge: "HIGH",
+        badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
+      },
+      {
+        href: "/multiprocessor",
+        label: "Multiprocessor",
+        subtitle: "LL/SC · VI/MSI/MESI",
+        icon: Network,
+        accent: "text-teal-700",
+        badge: "HIGH",
+        badgeClass: "bg-teal-100 text-teal-800 border-teal-300",
+      },
+      {
+        href: "/dram-vm",
+        label: "DRAM & VM",
+        subtitle: "ACT/RW/PRE · Paging · LRU",
+        icon: HardDrive,
+        accent: "text-blue-700",
+        badge: "MED",
+        badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
+      },
+      {
+        href: "/watch-guide",
+        label: "Watch Checklist",
+        subtitle: "4DM4 lectures & tutorials",
+        icon: PlayCircle,
+        accent: "text-blue-700",
+        badge: null,
+      },
+      {
+        href: "/exam-drill",
+        label: "Exam Drill & Traps",
+        subtitle: "32+ Exam Qs & Disagreements",
+        icon: Flame,
+        accent: "text-rose-700",
+        badge: "QUIZ",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
+      },
+      {
+        href: "/cheatsheet",
+        label: "Rapid Cheat Sheet",
+        subtitle: "Formulas & Blank Templates",
+        icon: FileText,
+        accent: "text-stone-700",
+        badge: null,
+      },
+    ],
+    calloutTitle: "5 Starred Diagrams",
+    calloutBody:
+      "Bold-red Avenue items are tested as tables or diagrams from the lecture slides. Practice all five labs until each step is automatic.",
   },
-  {
-    href: "/ooo",
-    label: "Out-of-Order",
-    subtitle: "Scoreboard · Tomasulo · P6",
-    icon: Cpu,
-    accent: "text-emerald-700",
-    badge: "HEAVIEST",
-    badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+  "4dk": {
+    id: "4dk",
+    shortCode: "4DK",
+    code: "COMPENG 4DK4",
+    name: "Computer Networks",
+    subtitle: "Fall 2026 Final Studio",
+    homeHref: "/4dk",
+    chipClass: "bg-teal-950 text-teal-300",
+    navItems: [
+      {
+        href: "/4dk",
+        label: "Exam HQ",
+        subtitle: "Scope & repeating questions",
+        icon: LayoutDashboard,
+        accent: "text-ink",
+        badge: null,
+      },
+      {
+        href: "/4dk/mac",
+        label: "MAC & CSMA-CD",
+        subtitle: "ALOHA · Reservation · WLAN",
+        icon: Radio,
+        accent: "text-emerald-700",
+        badge: "TOP",
+        badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
+      },
+      {
+        href: "/4dk/ipv4-routing",
+        label: "IPv4, ARP & Routing",
+        subtitle: "Subnetting · Bridges · DV/LS",
+        icon: Route,
+        accent: "text-amber-700",
+        badge: "TOP",
+        badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
+      },
+      {
+        href: "/4dk/arq",
+        label: "ARQ & Error Control",
+        subtitle: "S&W · Go-Back-N · SR",
+        icon: RefreshCw,
+        accent: "text-teal-700",
+        badge: "TOP",
+        badgeClass: "bg-teal-100 text-teal-800 border-teal-300",
+      },
+      {
+        href: "/4dk/tcp-nat",
+        label: "TCP Reno & NAT",
+        subtitle: "cwnd · RTT · Port Forwarding",
+        icon: Activity,
+        accent: "text-blue-700",
+        badge: "HIGH",
+        badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
+      },
+      {
+        href: "/watch-4dk",
+        label: "Watch Checklist",
+        subtitle: "20 post-midterm lectures",
+        icon: PlayCircle,
+        accent: "text-teal-700",
+        badge: null,
+      },
+      {
+        href: "/4dk/exam-drill",
+        label: "Exam Drill & Traps",
+        subtitle: "Past finals & review bank",
+        icon: Flame,
+        accent: "text-rose-700",
+        badge: "QUIZ",
+        badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
+      },
+      {
+        href: "/4dk/cheatsheet",
+        label: "Formula Cheat Sheet",
+        subtitle: "Given vs memorize cold",
+        icon: FileText,
+        accent: "text-stone-700",
+        badge: null,
+      },
+    ],
+    calloutTitle: "Skipped on 2026 Final",
+    calloutBody:
+      "IPv6, hand-running Dijkstra or Bellman-Ford, Token Ring, Multicast, RDMA, and lab-code questions are excluded.",
   },
-  {
-    href: "/superscalar",
-    label: "Superscalar",
-    subtitle: "2-Way Pipeline · N² · Cluster",
-    icon: Layers,
-    accent: "text-amber-700",
-    badge: "HIGH",
-    badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
-  },
-  {
-    href: "/multiprocessor",
-    label: "Multiprocessor",
-    subtitle: "LL/SC · VI/MSI/MESI",
-    icon: Network,
-    accent: "text-teal-700",
-    badge: "HIGH",
-    badgeClass: "bg-teal-100 text-teal-800 border-teal-300",
-  },
-  {
-    href: "/dram-vm",
-    label: "DRAM & VM",
-    subtitle: "ACT/RW/PRE · Paging · LRU",
-    icon: HardDrive,
-    accent: "text-blue-700",
-    badge: "MED",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-300",
-  },
-  {
-    href: "/watch-guide",
-    label: "Watch Checklist",
-    subtitle: "4DM4 lectures & tutorials",
-    icon: PlayCircle,
-    accent: "text-blue-700",
-    badge: null,
-  },
-  {
-    href: "/watch-4dk",
-    label: "4DK4 Lectures",
-    subtitle: "Networks watch checklist",
-    icon: PlayCircle,
-    accent: "text-teal-700",
-    badge: "4DK4",
-    badgeClass: "bg-teal-100 text-teal-800 border-teal-300",
-  },
-  {
-    href: "/exam-drill",
-    label: "Exam Drill & Traps",
-    subtitle: "32+ Exam Qs & Disagreements",
-    icon: Flame,
-    accent: "text-rose-700",
-    badge: "QUIZ",
-    badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
-  },
-  {
-    href: "/cheatsheet",
-    label: "Rapid Cheat Sheet",
-    subtitle: "Formulas & Blank Templates",
-    icon: FileText,
-    accent: "text-stone-700",
-    badge: null,
-  },
-];
+};
+
+function detectCourse(pathname: string): CourseId {
+  if (pathname.startsWith("/4dk") || pathname === "/watch-4dk") return "4dk";
+  return "4dm";
+}
+
+function CourseSwitcher({
+  activeCourse,
+  compact = false,
+  onSelectCourse,
+}: {
+  activeCourse: CourseId;
+  compact?: boolean;
+  onSelectCourse?: () => void;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = COURSES[activeCourse];
+
+  useEffect(() => {
+    const onOutsideClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onOutsideClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutsideClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const choose = (id: CourseId) => {
+    setOpen(false);
+    onSelectCourse?.();
+    if (id !== activeCourse) {
+      router.push(COURSES[id].homeHref);
+    }
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Switch course"
+        className={`flex items-center justify-between gap-2.5 rounded-xl transition-colors cursor-pointer text-left ${
+          compact
+            ? "py-1 pr-2 hover:bg-subtle"
+            : "w-full p-2 -m-2 hover:bg-subtle/80 border border-transparent hover:border-border-default"
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`flex shrink-0 items-center justify-center rounded-xl font-mono font-bold chip-keycap ${
+              current.chipClass
+            } ${compact ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm"}`}
+          >
+            {current.shortCode}
+          </div>
+          <div className="min-w-0">
+            <p className={`font-extrabold tracking-tight text-ink truncate ${compact ? "text-sm leading-tight" : "text-sm"}`}>
+              {current.code}
+            </p>
+            <p className="text-[11px] text-ink-muted truncate">{current.subtitle}</p>
+          </div>
+        </div>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 ${open ? "rotate-180 text-ink" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Select course"
+          className={`absolute left-0 top-full mt-2 z-50 rounded-xl border border-border-strong bg-surface shadow-lg p-1.5 space-y-1 ${
+            compact ? "w-64" : "w-full min-w-[236px]"
+          }`}
+        >
+          {(["4dm", "4dk"] as CourseId[]).map((id) => {
+            const c = COURSES[id];
+            const selected = id === activeCourse;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onClick={() => choose(id)}
+                className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                  selected ? "bg-subtle text-ink" : "hover:bg-subtle/60 text-ink-secondary hover:text-ink"
+                }`}
+              >
+                <span
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold chip-keycap ${c.chipClass}`}
+                >
+                  {c.shortCode}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-extrabold text-ink truncate">{c.code}</p>
+                  <p className="text-[11px] text-ink-muted truncate">{c.name}</p>
+                </div>
+                {selected && <Check className="h-4 w-4 shrink-0 text-emerald-600" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { masteredCount, totalTopics, percentMastered } = useProgress();
+  const activeCourse = detectCourse(pathname);
+  const { getCourseStats } = useProgress();
+  const { masteredCount, totalTopics, percentMastered } = getCourseStats(activeCourse);
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-canvas text-ink">
       {/* Mobile Header */}
-      <header className="no-print lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-surface/95 backdrop-blur border-b border-border-default">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-amber-300 font-mono text-xs font-bold chip-keycap">
-            4DM
-          </span>
-          <div>
-            <p className="text-sm font-bold leading-tight">4DM4 Final Crash Course</p>
-            <p className="text-[11px] text-ink-muted font-mono">
-              {masteredCount}/{totalTopics} drilled ({percentMastered}%)
-            </p>
-          </div>
-        </Link>
+      <header className="no-print lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-2.5 bg-surface/95 backdrop-blur border-b border-border-default">
+        <CourseSwitcher activeCourse={activeCourse} compact onSelectCourse={() => setMobileOpen(false)} />
         <div className="flex items-center gap-2">
           <ThemeToggle compact />
           <button
@@ -142,7 +371,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="h-full w-72 bg-surface border-r border-border-default p-4 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <SidebarContent pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent courseId={activeCourse} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
           </nav>
         </div>
       )}
@@ -150,18 +379,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="no-print hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border-default bg-surface">
         <div className="p-5 border-b border-border-default">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-amber-300 font-mono text-sm font-bold chip-keycap group-hover:bg-zinc-800 transition-colors">
-              4DM
-            </div>
-            <div>
-              <p className="text-sm font-extrabold tracking-tight text-ink">COMPENG 4DM4</p>
-              <p className="text-xs text-ink-muted">Fall 2026 Final Studio</p>
-            </div>
-          </Link>
+          <CourseSwitcher activeCourse={activeCourse} />
         </div>
         <nav aria-label="Primary Navigation" className="flex-1 overflow-y-auto p-3.5">
-          <SidebarContent pathname={pathname} />
+          <SidebarContent courseId={activeCourse} pathname={pathname} />
         </nav>
         <div className="p-4 border-t border-border-default bg-subtle/60 space-y-3">
           <ThemeToggle />
@@ -169,7 +390,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="font-semibold text-ink flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                Exam Readiness
+                {COURSES[activeCourse].shortCode} Readiness
               </span>
               <span className="font-mono font-bold text-ink">{percentMastered}%</span>
             </div>
@@ -194,13 +415,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function SidebarContent({
+  courseId,
+  pathname,
+  onNavigate,
+}: {
+  courseId: CourseId;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const course = COURSES[courseId];
+
   return (
     <div className="space-y-1">
       <p className="px-3 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-        Study Modules
+        {course.shortCode}4 Study Modules
       </p>
-      {NAV_ITEMS.map((item) => {
+      {course.navItems.map((item) => {
         const Icon = item.icon;
         const active = pathname === item.href;
         return (
@@ -234,12 +465,10 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
 
       <div className="mt-5 rounded-xl border border-amber-300/80 bg-amber-50/80 p-3 text-xs text-amber-950">
         <p className="font-bold flex items-center gap-1.5 mb-1">
-          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />5 Starred Diagrams
+          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />
+          {course.calloutTitle}
         </p>
-        <p className="text-[11px] leading-relaxed text-amber-900">
-          Bold-red Avenue items are tested as tables or diagrams from the lecture slides. Practice all five labs until
-          each step is automatic.
-        </p>
+        <p className="text-[11px] leading-relaxed text-amber-900">{course.calloutBody}</p>
       </div>
     </div>
   );
